@@ -13,6 +13,14 @@ import urllib.error
 
 CTI_MODERATION_URL = os.getenv("CTI_MODERATION_URL", "http://127.0.0.1:4391/internal/moderation")
 CTI_INTERNAL_SECRET = os.getenv("CTI_INTERNAL_SECRET", "")
+SITE_TAG_HTML = "🇨🇾 <b>[CyprusTopIndex]</b>"
+
+
+def _with_site_tag(base_html: str) -> str:
+    stripped = (base_html or "").lstrip()
+    if stripped.startswith("🇨🇾") and "[CyprusTopIndex]" in stripped.splitlines()[0]:
+        return base_html
+    return f"{SITE_TAG_HTML}\n{base_html}" if base_html else SITE_TAG_HTML
 
 
 async def _safe_answer(query, text: str | None = None, show_alert: bool = False) -> None:
@@ -52,41 +60,55 @@ async def handle_cti_callback(query, bot, caller_id: str, parse_mode_html) -> No
     data = getattr(query, "data", "") or ""
     parts = data.split(":", 2)
     if len(parts) != 3:
-        await _safe_answer(query, text="Некорректный формат кнопки", show_alert=True)
+        await _safe_answer(query, text="[CyprusTopIndex] Некорректный формат кнопки", show_alert=True)
         return
 
     _, action, submission_id = parts
     chat_id = query.message.chat_id
 
     if action == "details":
-        await _safe_answer(query, text="[CYPRUS] Загружаю детали...")
+        await _safe_answer(query, text="[CyprusTopIndex] Загружаю детали...")
         status, res = await _post_moderation_async({
             "action": "details",
             "submissionId": submission_id,
             "adminUserId": caller_id,
         })
         if not res.get("ok"):
-            await bot.send_message(chat_id=chat_id, text=f"❌ [CYPRUS] Ошибка: {res.get('error', status)}")
+            await bot.send_message(
+                chat_id=chat_id,
+                text=f"{SITE_TAG_HTML}\n❌ Ошибка: {html.escape(str(res.get('error', status)))}",
+                parse_mode=parse_mode_html,
+            )
             return
 
         sub = res["submission"]
         p = sub["payload"]
+        auto_notes = p.get("autoNotes") or []
+        notes_block = (
+            "\n\n🛠 <b>Авто-проверка / подсказки:</b>\n"
+            + "\n".join(f"• {html.escape(str(n))}" for n in auto_notes)
+            if auto_notes
+            else ""
+        )
         details_text = (
-            f"🇨🇾 <b>[CYPRUS] Детали заявки {html.escape(sub['id'])}</b>\n\n"
+            f"{SITE_TAG_HTML}\n"
+            f"🔎 <b>Детали заявки {html.escape(sub['id'])}</b>\n\n"
             f"<b>Статус:</b> {html.escape(sub['status'])} | <b>Публикация:</b> {html.escape(sub['publishStatus'])}\n"
             f"<b>Город:</b> {html.escape(sub['city'])}\n"
-            f"<b>Категория:</b> <code>{html.escape(sub['categorySlug'])}</code>\n"
+            + (f"<b>Адрес:</b> {html.escape(p.get('address'))}\n" if p.get("address") else "")
+            + f"<b>Категория:</b> <code>{html.escape(sub['categorySlug'])}</code>\n"
             f"<b>Компания:</b> {html.escape(p.get('name', ''))}\n"
             f"<b>Телефон:</b> {html.escape(p.get('phone', ''))}\n"
             f"<b>WhatsApp:</b> {html.escape(p.get('whatsapp') or '—')}\n"
             f"<b>Сайт:</b> {html.escape(p.get('website') or '—')}\n"
             f"<b>Описание:</b> {html.escape(p.get('description', ''))}"
+            + notes_block
         )
         await bot.send_message(chat_id=chat_id, text=details_text, parse_mode=parse_mode_html, disable_web_page_preview=True)
         return
 
     if action == "reject":
-        await _safe_answer(query, text="[CYPRUS] Отклоняю заявку...")
+        await _safe_answer(query, text="[CyprusTopIndex] Отклоняю заявку...")
         status, res = await _post_moderation_async({
             "action": "reject",
             "submissionId": submission_id,
@@ -94,15 +116,21 @@ async def handle_cti_callback(query, bot, caller_id: str, parse_mode_html) -> No
             "reason": "",
         })
         if status == 409:
-            await _safe_answer(query, text=f"Заявка уже обработана ({res.get('status')})", show_alert=True)
+            await _safe_answer(query, text=f"[CyprusTopIndex] Заявка уже обработана ({res.get('status')})", show_alert=True)
             return
         if not res.get("ok"):
-            await bot.send_message(chat_id=chat_id, text=f"❌ [CYPRUS] Ошибка отклонения {submission_id}: {res.get('error', status)}")
+            await bot.send_message(
+                chat_id=chat_id,
+                text=f"{SITE_TAG_HTML}\n❌ Ошибка отклонения {html.escape(submission_id)}: {html.escape(str(res.get('error', status)))}",
+                parse_mode=parse_mode_html,
+            )
             return
 
-        base_html = getattr(query.message, "text_html", None) or html.escape(getattr(query.message, "text", "") or "")
+        base_html = _with_site_tag(
+            getattr(query.message, "text_html", None) or html.escape(getattr(query.message, "text", "") or "")
+        )
         await query.edit_message_text(
-            text=f"{base_html}\n\n❌ <b>[CYPRUS] Отклонено</b>",
+            text=f"{base_html}\n\n❌ <b>[CyprusTopIndex] Отклонено</b>",
             parse_mode=parse_mode_html,
             disable_web_page_preview=True,
         )
@@ -110,23 +138,29 @@ async def handle_cti_callback(query, bot, caller_id: str, parse_mode_html) -> No
 
     if action == "approve":
         # Instant callback answer prevents Telegram spinner hang during git/Vercel build
-        await _safe_answer(query, text="[CYPRUS] Одобряю и запускаю деплой...")
+        await _safe_answer(query, text="[CyprusTopIndex] Одобряю и запускаю деплой...")
         status, res = await _post_moderation_async({
             "action": "approve",
             "submissionId": submission_id,
             "adminUserId": caller_id,
         })
         if status == 409:
-            await _safe_answer(query, text=f"Уже в обработке или опубликовано ({res.get('status')})", show_alert=True)
+            await _safe_answer(query, text=f"[CyprusTopIndex] Уже в обработке или опубликовано ({res.get('status')})", show_alert=True)
             return
         if not res.get("ok"):
-            await bot.send_message(chat_id=chat_id, text=f"❌ [CYPRUS] Ошибка публикации {submission_id}: {res.get('error', status)}")
+            await bot.send_message(
+                chat_id=chat_id,
+                text=f"{SITE_TAG_HTML}\n❌ Ошибка публикации {html.escape(submission_id)}: {html.escape(str(res.get('error', status)))}",
+                parse_mode=parse_mode_html,
+            )
             return
 
-        base_html = getattr(query.message, "text_html", None) or html.escape(getattr(query.message, "text", "") or "")
+        base_html = _with_site_tag(
+            getattr(query.message, "text_html", None) or html.escape(getattr(query.message, "text", "") or "")
+        )
         entity_id = html.escape(res.get("entityId", ""))
         await query.edit_message_text(
-            text=f"{base_html}\n\n✅ <b>[CYPRUS] Одобрено и опубликовано:</b> <code>{entity_id}</code>",
+            text=f"{base_html}\n\n✅ <b>[CyprusTopIndex] Одобрено и опубликовано:</b> <code>{entity_id}</code>",
             parse_mode=parse_mode_html,
             disable_web_page_preview=True,
         )

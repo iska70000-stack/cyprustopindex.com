@@ -3,6 +3,9 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { initDatabase, generateSubmissionId, logAudit } from './db.mjs';
 import { publishApprovedSubmission } from './publisher.mjs';
+import { validateAndNormalizeSubmission } from './validation.mjs';
+
+const SITE_TAG_HTML = '🇨🇾 <b>[CyprusTopIndex]</b>';
 
 const PORT = Number(process.env.CTI_SERVER_PORT || 4391);
 const HOST = process.env.CTI_SERVER_HOST || '127.0.0.1';
@@ -20,17 +23,6 @@ const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX_REQ = 10;
 const rateBuckets = new Map();
 const approvingInFlight = new Set();
-
-const SUPPORTED_CATEGORIES = new Set([
-  'real-estate',
-  'lawyers-relocation',
-  'car-rental-mobility',
-  'medical-dental',
-  'it-business-services',
-  'renovation-construction',
-]);
-
-const SUPPORTED_CITIES = new Set(['Limassol', 'Nicosia', 'Larnaca', 'Paphos']);
 
 function checkRateLimit(ip) {
   const now = Date.now();
@@ -79,38 +71,6 @@ function readJsonBody(req) {
   });
 }
 
-function validateSubmissionPayload(body) {
-  const errors = [];
-  if (!['en', 'el', 'ru'].includes(body.sourceLang || 'en')) {
-    errors.push('Invalid language');
-  }
-  const name = String(body.name || '').trim();
-  if (name.length < 2 || name.length > 120) {
-    errors.push('Business name must be 2-120 characters');
-  }
-  const categorySlug = String(body.categorySlug || '').trim();
-  if (!SUPPORTED_CATEGORIES.has(categorySlug)) {
-    errors.push('Invalid category');
-  }
-  const city = String(body.city || 'Limassol').trim();
-  if (!SUPPORTED_CITIES.has(city)) {
-    errors.push('Invalid city');
-  }
-  const phone = String(body.phone || '').trim();
-  if (phone.replace(/\D/g, '').length < 8) {
-    errors.push('Valid +357 phone number is required');
-  }
-  const description = String(body.description || '').trim();
-  if (description.length < 10 || description.length > 150) {
-    errors.push('Description must be 10-150 characters');
-  }
-  const email = String(body.applicantEmail || '').trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) {
-    errors.push('Valid applicant email is required');
-  }
-  return errors;
-}
-
 function escapeHtml(str) {
   return String(str || '')
     .replace(/&/g, '&amp;')
@@ -118,23 +78,32 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;');
 }
 
-async function sendTelegramModerationCard(submission, payload) {
+async function sendTelegramModerationCard(submission, payload, autoNotes = []) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_HOME_CHANNEL;
   if (!token || !chatId) {
     return { sent: false, reason: 'Telegram credentials not configured' };
   }
 
+  const notesBlock =
+    autoNotes.length > 0
+      ? `\n\n🛠 <b>Авто-проверка / подсказки:</b>\n` +
+        autoNotes.map((n) => `• ${escapeHtml(n)}`).join('\n')
+      : '';
+
   const text =
-    `🇨🇾 <b>[CYPRUS] Новая заявка на модерацию</b>\n\n` +
+    `${SITE_TAG_HTML}\n` +
+    `<b>Новая заявка на модерацию</b>\n\n` +
     `<b>ID:</b> <code>${escapeHtml(submission.id)}</code>\n` +
     `<b>Компания:</b> ${escapeHtml(payload.name)}\n` +
-    `<b>Город:</b> ${escapeHtml(submission.city)}\n` +
+    `<b>Город:</b> ${escapeHtml(submission.city)} (подтверждена работа на Кипре ✔)\n` +
+    (payload.address ? `<b>Адрес:</b> ${escapeHtml(payload.address)}\n` : '') +
     `<b>Категория:</b> <code>${escapeHtml(submission.category_slug)}</code>\n` +
     `<b>Телефон / WA:</b> ${escapeHtml(payload.phone)}${payload.whatsapp ? ` | WA: ${escapeHtml(payload.whatsapp)}` : ''}\n` +
     `<b>Сайт:</b> ${escapeHtml(payload.website || '—')}\n` +
     `<b>Описание:</b> ${escapeHtml(payload.description)}\n` +
-    `<b>Язык:</b> ${escapeHtml(submission.source_lang.toUpperCase())}`;
+    `<b>Язык:</b> ${escapeHtml(submission.source_lang.toUpperCase())}` +
+    notesBlock;
 
   const replyMarkup = {
     inline_keyboard: [
@@ -188,7 +157,7 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const body = await readJsonBody(req);
-      const errors = validateSubmissionPayload(body);
+      const { errors, autoNotes, suggestedCategory, normalized } = validateAndNormalizeSubmission(body);
       if (errors.length > 0) {
         return sendJson(res, 400, { ok: false, error: errors[0], errors }, origin);
       }
@@ -196,21 +165,25 @@ const server = http.createServer(async (req, res) => {
       const id = generateSubmissionId();
       const now = new Date().toISOString();
       const payload = {
-        name: String(body.name).trim(),
-        city: String(body.city || 'Limassol').trim(),
-        phone: String(body.phone).trim(),
-        whatsapp: body.whatsapp ? String(body.whatsapp).trim() : '',
-        website: body.website ? String(body.website).trim() : '',
-        address: body.address ? String(body.address).trim() : '',
-        description: String(body.description).trim(),
+        name: normalized.name,
+        city: normalized.city,
+        phone: normalized.phone,
+        whatsapp: normalized.whatsapp,
+        website: normalized.website,
+        address: normalized.address,
+        description: normalized.description,
+        cyprusConfirmed: true,
+        ...(suggestedCategory ? { suggestedCategory } : {}),
+        ...(autoNotes.length > 0 ? { autoNotes } : {}),
       };
 
+      const rawImg = body.imageDataUrl || body.imageBase64;
       let imagePath = null;
-      if (body.imageDataUrl && typeof body.imageDataUrl === 'string' && body.imageDataUrl.startsWith('data:image/')) {
+      if (rawImg && typeof rawImg === 'string' && rawImg.startsWith('data:image/')) {
         const uploadDir = path.join(DATA_DIR, 'uploads');
         fs.mkdirSync(uploadDir, { recursive: true });
-        const ext = body.imageDataUrl.includes('webp') ? 'webp' : body.imageDataUrl.includes('png') ? 'png' : 'jpg';
-        const base64 = body.imageDataUrl.split(',')[1] || '';
+        const ext = rawImg.includes('webp') ? 'webp' : rawImg.includes('png') ? 'png' : 'jpg';
+        const base64 = rawImg.split(',')[1] || '';
         imagePath = path.join(uploadDir, `${id}.${ext}`);
         fs.writeFileSync(imagePath, Buffer.from(base64, 'base64'));
       }
@@ -218,11 +191,11 @@ const server = http.createServer(async (req, res) => {
       const submission = {
         id,
         type: body.type === 'specialist' ? 'specialist' : 'company',
-        source_lang: body.sourceLang || 'en',
+        source_lang: normalized.sourceLang,
         city: payload.city,
-        category_slug: String(body.categorySlug).trim(),
+        category_slug: normalized.categorySlug,
         payload_json: JSON.stringify(payload),
-        applicant_email: String(body.applicantEmail || '').trim(),
+        applicant_email: normalized.applicantEmail,
         image_path: imagePath,
         status: 'pending',
         created_at: now,
@@ -245,8 +218,12 @@ const server = http.createServer(async (req, res) => {
         submission.updated_at
       );
 
-      logAudit(db, id, ip, 'submitted', { city: submission.city, category: submission.category_slug });
-      const tg = await sendTelegramModerationCard(submission, payload);
+      logAudit(db, id, ip, 'submitted', {
+        city: submission.city,
+        category: submission.category_slug,
+        autoNotes,
+      });
+      const tg = await sendTelegramModerationCard(submission, payload, autoNotes);
       if (tg.sent && tg.messageId) {
         db.prepare('UPDATE submissions SET telegram_message_id = ?, telegram_notified = 1 WHERE id = ?').run(tg.messageId, id);
       }

@@ -25,17 +25,29 @@ const t = {
     nameLabel: 'Business or Specialist Name *',
     catLabel: 'Industry Category *',
     cityLabel: 'City *',
+    addressLabel: 'Office / Street Address in Cyprus (optional)',
+    addressPlaceholder: 'e.g. Makariou III Ave 45, 3021 Limassol',
     webLabel: 'Official Website',
+    webHint: 'Use your real domain (e.g. https://example.com.cy), not social-only redirects.',
     phoneLabel: 'Phone (+357) *',
     waLabel: 'WhatsApp (+357)',
     descLabel: `Short Description (${minDescriptionLength}–${maxDescriptionLength} chars) *`,
+    descHint: 'Plain text describing your services in Cyprus. Do not paste links here.',
     logoLabel: 'Company Logo (optional, JPG/PNG/WebP, max 2 MB)',
     emailLabel: 'Contact Email (private, for status updates) *',
+    cyprusConfirmLabel: 'I confirm that this business physically operates and serves clients in the selected city of the Republic of Cyprus. *',
     submitBtn: 'Submit for Moderation',
     submittingBtn: 'Submitting...',
     confirmTitle: 'Application received for moderation!',
     confirmText: 'We will use the email address you provided for updates about your application.',
     submissionError: 'We couldn’t send the application. Check your connection and try again.',
+    errUrlInName: 'Please enter the business name as plain text, without website links.',
+    errUrlInDesc: 'Please remove links from the description and enter your URL in the Official Website field.',
+    errUrlInAddr: 'Please enter a physical street address without URLs.',
+    errPhoneCyprus: 'Please enter a valid Republic of Cyprus phone number (+357 XX XXXXXX).',
+    errWaCyprus: 'WhatsApp must be a valid Cyprus +357 number.',
+    errDescWords: 'Please write a clear service description (at least 3 words).',
+    errCyprusConfirm: 'Please confirm that your business operates in the Republic of Cyprus.',
   },
   el: {
     title: 'Προσθήκη Επιχείρησης | CyprusTopIndex',
@@ -45,17 +57,29 @@ const t = {
     nameLabel: 'Επωνυμία Επιχείρησης *',
     catLabel: 'Κατηγορία Κλάδου *',
     cityLabel: 'Πόλη *',
+    addressLabel: 'Διεύθυνση στην Κύπρο (προαιρετικό)',
+    addressPlaceholder: 'π.χ. Λεωφ. Μακαρίου ΙΙΙ 45, 3021 Λεμεσός',
     webLabel: 'Επίσημος Ιστότοπος',
+    webHint: 'Εισάγετε τον επίσημο ιστότοπο (π.χ. https://example.com.cy).',
     phoneLabel: 'Τηλέφωνο (+357) *',
     waLabel: 'WhatsApp (+357)',
     descLabel: `Σύντομη Περιγραφή (${minDescriptionLength}–${maxDescriptionLength} χαρακτήρες) *`,
+    descHint: 'Περιγράψτε καθαρά τις υπηρεσίες σας στην Κύπρο, χωρίς συνδέσμους URL.',
     logoLabel: 'Λογότυπο (προαιρετικό, JPG/PNG/WebP, έως 2 MB)',
     emailLabel: 'Email Επικοινωνίας (ιδιωτικό) *',
+    cyprusConfirmLabel: 'Επιβεβαιώνω ότι η επιχείρηση λειτουργεί πραγματικά στην επιλεγμένη πόλη της Κυπριακής Δημοκρατίας. *',
     submitBtn: 'Υποβολή για Έλεγχο',
     submittingBtn: 'Αποστολή...',
     confirmTitle: 'Η αίτηση ελήφθη για έλεγχο!',
     confirmText: 'Θα χρησιμοποιήσουμε το email που δηλώσατε για ενημερώσεις σχετικά με την αίτησή σας.',
     submissionError: 'Η αίτηση δεν στάλθηκε. Ελέγξτε τη σύνδεσή σας και προσπαθήστε ξανά.',
+    errUrlInName: 'Η επωνυμία δεν πρέπει να περιέχει συνδέσμους (URL).',
+    errUrlInDesc: 'Αφαιρέστε συνδέσμους από την περιγραφή — βάλτε τον ιστότοπο στο πεδίο Ιστότοπος.',
+    errUrlInAddr: 'Η διεύθυνση δεν πρέπει να περιέχει συνδέσμους (URL).',
+    errPhoneCyprus: 'Εισάγετε έγκυρο κυπριακό τηλέφωνο (+357 XX XXXXXX).',
+    errWaCyprus: 'Το WhatsApp πρέπει να είναι έγκυρος κυπριακός αριθμός (+357).',
+    errDescWords: 'Γράψτε μια σαφή περιγραφή των υπηρεσιών σας (τουλάχιστον 3 λέξεις).',
+    errCyprusConfirm: 'Επιβεβαιώστε ότι η επιχείρηση λειτουργεί στην Κυπριακή Δημοκρατία.',
   },
   ru: {
     title: 'Добавить бизнес на Кипре | CyprusTopIndex',
@@ -65,20 +89,31 @@ const t = {
     nameLabel: 'Название компании или имя специалиста *',
     catLabel: 'Сфера деятельности *',
     cityLabel: 'Город *',
+    addressLabel: 'Физический адрес на Кипре (необязательно)',
+    addressPlaceholder: 'Напр.: Makariou III Ave 45, 3021 Limassol',
     webLabel: 'Официальный сайт',
+    webHint: 'Укажите основной рабочий сайт компании (например, https://example.com.cy).',
     phoneLabel: 'Телефон (+357) *',
     waLabel: 'WhatsApp (+357)',
     descLabel: `Краткое описание услуг (${minDescriptionLength}–${maxDescriptionLength} символов) *`,
+    descHint: 'Опишите услуги простым текстом без ссылок — сайт укажите в отдельном поле выше.',
     logoLabel: 'Логотип компании (необязательно, JPG/PNG/WebP до 2 МБ)',
     emailLabel: 'Email для уведомлений (не публикуется) *',
+    cyprusConfirmLabel: 'Подтверждаю, что компания реально работает и обслуживает клиентов в выбранном городе Республики Кипр. *',
     submitBtn: 'Отправить на модерацию',
     submittingBtn: 'Отправка...',
     confirmTitle: 'Заявка принята на модерацию!',
     confirmText: 'Мы будем отправлять обновления о заявке на указанный вами email.',
     submissionError: 'Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.',
+    errUrlInName: 'Название компании не должно содержать ссылки (http://, www. и домены).',
+    errUrlInDesc: 'Уберите ссылки из описания — укажите адрес сайта в поле «Официальный сайт».',
+    errUrlInAddr: 'Укажите физический адрес без ссылок.',
+    errPhoneCyprus: 'Укажите корректный кипрский номер телефона в формате +357 XX XXXXXX.',
+    errWaCyprus: 'Номер WhatsApp должен быть корректным кипрским номером (+357).',
+    errDescWords: 'Напишите понятное описание услуг (минимум 3 слова).',
+    errCyprusConfirm: 'Подтвердите, что компания действительно работает на Кипре.',
   },
 }[currentLang];
-
 ---
 
 <Layout
@@ -143,6 +178,19 @@ const t = {
         </div>
       </div>
 
+      <div>
+        <label for="bizAddress" class="block text-xs font-semibold text-cti-text mb-1">{t.addressLabel}</label>
+        <input
+          id="bizAddress"
+          name="address"
+          type="text"
+          maxlength="160"
+          autocomplete="street-address"
+          placeholder={t.addressPlaceholder}
+          class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+        />
+      </div>
+
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label for="bizPhone" class="block text-xs font-semibold text-cti-text mb-1">{t.phoneLabel}</label>
@@ -178,8 +226,10 @@ const t = {
             type="url"
             autocomplete="url"
             placeholder="https://example.com.cy"
+            aria-describedby="bizWebsiteHint"
             class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
+          <p id="bizWebsiteHint" class="mt-1 text-[11px] text-cti-muted">{t.webHint}</p>
         </div>
 
         <div>
@@ -205,8 +255,10 @@ const t = {
           required
           minlength={minDescriptionLength}
           maxlength={maxDescriptionLength}
+          aria-describedby="bizDescHint"
           class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
         ></textarea>
+        <p id="bizDescHint" class="mt-1 text-[11px] text-cti-muted">{t.descHint}</p>
       </div>
 
       <div>
@@ -219,6 +271,17 @@ const t = {
           class="block w-full text-xs text-cti-muted file:mr-3 file:rounded-lg file:border file:border-cti-border file:bg-cti-bar file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cti-text hover:file:bg-cti-catInactive"
         />
       </div>
+
+      <label class="flex items-start gap-2.5 rounded-xl border border-cti-divider bg-cti-bar p-3 cursor-pointer">
+        <input
+          id="bizCyprusConfirmed"
+          name="cyprusConfirmed"
+          type="checkbox"
+          required
+          class="mt-0.5 h-4 w-4 shrink-0 rounded border-cti-inputBorder accent-cti-gold"
+        />
+        <span class="text-xs text-cti-text leading-snug">{t.cyprusConfirmLabel}</span>
+      </label>
 
       <p id="submissionError" role="alert" class="hidden text-sm font-medium text-cti-closed"></p>
 
@@ -244,17 +307,49 @@ const t = {
       </div>
 
       <p class="text-sm text-cti-text leading-relaxed">{t.confirmText}</p>
-
     </section>
   </main>
 </Layout>
 
-<script define:vars={{ submittingText: t.submittingBtn, submitText: t.submitBtn, errorText: t.submissionError }}>
+<script
+  define:vars={{
+    submittingText: t.submittingBtn,
+    submitText: t.submitBtn,
+    errorText: t.submissionError,
+    errUrlInName: t.errUrlInName,
+    errUrlInDesc: t.errUrlInDesc,
+    errUrlInAddr: t.errUrlInAddr,
+    errPhoneCyprus: t.errPhoneCyprus,
+    errWaCyprus: t.errWaCyprus,
+    errDescWords: t.errDescWords,
+    errCyprusConfirm: t.errCyprusConfirm,
+  }}
+>
   const form = document.getElementById('submitBusinessForm');
   const submitBtn = document.getElementById('submitBtn');
   const confirmScreen = document.getElementById('confirmationScreen');
   const errorStatus = document.getElementById('submissionError');
   const logoInput = document.getElementById('bizLogo');
+  const cyprusCheckbox = document.getElementById('bizCyprusConfirmed');
+
+  const urlRegex = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|cy|eu|ru|gr|co|ai|biz|info)\b)/i;
+  const cyprusLocalRe = /^(?:22|23|24|25|26|70|77|80|94|95|96|97|99)\d{6}$/;
+
+  function isValidCyprusPhone(raw) {
+    const digits = String(raw || '').replace(/\D/g, '');
+    let local = '';
+    if (digits.startsWith('00357') && digits.length === 13) local = digits.slice(5);
+    else if (digits.startsWith('357') && digits.length === 11) local = digits.slice(3);
+    else if (digits.length === 8) local = digits;
+    else return false;
+    return cyprusLocalRe.test(local);
+  }
+
+  function showError(msg) {
+    if (!errorStatus) return;
+    errorStatus.textContent = msg;
+    errorStatus.classList.remove('hidden');
+  }
 
   let imageDataUrl = '';
   logoInput?.addEventListener('change', () => {
@@ -272,31 +367,69 @@ const t = {
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    errorStatus?.classList.add('hidden');
+
     if (!form.checkValidity()) {
       form.reportValidity();
       return;
     }
 
-    errorStatus?.classList.add('hidden');
+    const fd = new FormData(form);
+    const name = String(fd.get('name') || '').trim();
+    const address = String(fd.get('address') || '').trim();
+    const phone = String(fd.get('phone') || '').trim();
+    const whatsapp = String(fd.get('whatsapp') || '').trim();
+    const description = String(fd.get('description') || '').trim();
+
+    if (urlRegex.test(name)) {
+      showError(errUrlInName);
+      return;
+    }
+    if (address && urlRegex.test(address)) {
+      showError(errUrlInAddr);
+      return;
+    }
+    if (!isValidCyprusPhone(phone)) {
+      showError(errPhoneCyprus);
+      return;
+    }
+    if (whatsapp && !isValidCyprusPhone(whatsapp)) {
+      showError(errWaCyprus);
+      return;
+    }
+    if (urlRegex.test(description)) {
+      showError(errUrlInDesc);
+      return;
+    }
+    if (description.split(/\s+/).filter(Boolean).length < 3) {
+      showError(errDescWords);
+      return;
+    }
+    if (!cyprusCheckbox?.checked) {
+      showError(errCyprusConfirm);
+      return;
+    }
+
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = submittingText;
     }
 
-    const fd = new FormData(form);
     const payload = {
       site: 'cyprustopindex.com',
       source: 'cyprustopindex.com',
       type: 'company',
       sourceLang: form.getAttribute('data-lang') || 'en',
-      name: fd.get('name'),
+      name,
       categorySlug: fd.get('categorySlug'),
       city: fd.get('city'),
-      phone: fd.get('phone'),
-      whatsapp: fd.get('whatsapp'),
+      address,
+      phone,
+      whatsapp,
       website: fd.get('website'),
       applicantEmail: fd.get('applicantEmail'),
-      description: fd.get('description'),
+      description,
+      cyprusConfirmed: true,
       imageDataUrl,
     };
 
@@ -315,11 +448,11 @@ const t = {
       form.classList.add('hidden');
       confirmScreen?.classList.remove('hidden');
       confirmScreen?.focus();
-    } catch {
-      if (errorStatus) {
-        errorStatus.textContent = errorText;
-        errorStatus.classList.remove('hidden');
-      }
+    } catch (err) {
+      const message = err instanceof Error && err.message && !err.message.startsWith('Failed to fetch')
+        ? err.message
+        : errorText;
+      showError(message);
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
