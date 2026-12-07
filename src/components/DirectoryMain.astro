@@ -197,9 +197,9 @@ const selectionsInsertAfterIndex = Math.min(3, Math.max(0, flattenedEntries.leng
     </div>
   </section>
 
-  <!-- 3. 6 CATEGORIES (HOMEPAGE ONLY) -->
+  <!-- 3. CATEGORIES (HOMEPAGE ONLY) -->
   {!isCategoryPage && (
-    <nav id="directory" aria-label={t.allCategoriesTitle} class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+    <nav id="directory" aria-label={t.allCategoriesTitle} class="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
       {VERIFIED_CATEGORIES.map((cat) => (
         <a
           href={getCategoryUrl(cat.slug, currentLang)}
@@ -237,6 +237,13 @@ const selectionsInsertAfterIndex = Math.min(3, Math.max(0, flattenedEntries.leng
         item.agency?.en || '',
         item.agency?.[currentLang] || '',
         item.serviceType || '',
+        ...(item.searchKeywords || []),
+        cat.slug === 'hair-salons-barbershops'
+          ? 'hairdresser hair salon barber barbershop κομμωτήριο κουρείο парикмахерская барбершоп'
+          : '',
+        cat.slug === 'car-rental-mobility' && item.serviceType !== 'airport-shuttle'
+          ? 'car rental rent a car аренда авто прокат авто ενοικίαση αυτοκινήτου'
+          : '',
         isDentalListing(item) ? 'dentist dental стоматолог стоматология οδοντίατρος' : '',
         ...Object.values(CITY_NAMES[item.city]),
       ].join(' ');

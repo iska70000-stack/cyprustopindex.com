@@ -5,6 +5,7 @@ export const SUPPORTED_CATEGORIES = new Set([
   'medical-dental',
   'it-business-services',
   'renovation-construction',
+  'hair-salons-barbershops',
 ]);
 
 export const SUPPORTED_CITIES = new Set(['Limassol', 'Nicosia', 'Larnaca', 'Paphos', 'Island-wide']);
@@ -20,6 +21,7 @@ const CATEGORY_KEYWORDS = {
   'medical-dental': ['clinic', 'hospital', 'doctor', 'dental', 'dentist', 'implant', 'orthodont', 'gesy', 'клиник', 'врач', 'стоматолог', 'госпитал', 'ιατρ', 'οδοντ', 'κλινικ'],
   'it-business-services': ['software', 'saas', 'fintech', 'cybersecurity', 'audit', 'accounting', 'icpac', 'bookkeeping', 'ip box', 'разработк', 'бухгалтер', 'аудит', 'πληροφορικ', 'λογιστικ'],
   'renovation-construction': ['renovation', 'construction', 'contractor', 'interior design', 'architect', 'solar', 'photovoltaic', 'etek', 'hvac', 'ремонт', 'строитель', 'дизайн интерьер', 'солнечн', 'ανακαίν', 'κατασκευ'],
+  'hair-salons-barbershops': ['hairdresser', 'hair salon', 'barber', 'barbershop', 'haircut', 'fade', 'beard', 'κομμωτήριο', 'κουρείο', 'парикмахер', 'барбершоп', 'стрижк'],
 };
 
 export function containsUrl(value) {

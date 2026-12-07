@@ -15,6 +15,8 @@ export interface DirectoryItem {
   postalAddress?: Record<Locale, string>;
   pickupPoints?: Record<Locale, string>;
   serviceType?: 'car-rental' | 'airport-shuttle';
+  editorialStatus?: 'editorial' | 'owner-verified';
+  searchKeywords?: string[];
   phones?: string[];
   whatsapp?: string;
   website?: string;
@@ -1299,6 +1301,48 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
         "contactCheckedOn": "2026-12-07",
         "contactSource": "https://limassolairportexpress.eu/contact-us/",
         "verifiedDate": "2026-12-07"
+      },
+      {
+        "id": "sixt-larnaka-airport",
+        "rank": 13,
+        "city": "Larnaca",
+        "type": "company",
+        "name": {
+          "en": "SIXT — Larnaka Airport",
+          "el": "SIXT — Αεροδρόμιο Λάρνακας",
+          "ru": "SIXT — Аэропорт Ларнаки"
+        },
+        "agency": {
+          "en": "Airport Car Rental Desk • Larnaka International Airport (LCA)",
+          "el": "Γκισέ Ενοικίασης Αυτοκινήτων • Αεροδρόμιο Λάρνακας (LCA)",
+          "ru": "Стойка аренды авто • Международный аэропорт Ларнаки (LCA)"
+        },
+        "description": {
+          "en": "SIXT car rental branch at Larnaka International Airport, located opposite the Arrivals Hall right after passing customs. Confirm desk hours and booking terms on the official branch page.",
+          "el": "Υποκατάστημα ενοικίασης αυτοκινήτων SIXT στο Διεθνές Αεροδρόμιο Λάρνακας, στην αίθουσα αφίξεων. Επιβεβαιώστε ωράριο και όρους κράτησης στην επίσημη σελίδα του υποκαταστήματος.",
+          "ru": "Стойка проката автомобилей SIXT в международном аэропорту Ларнаки (зал прилёта, сразу после таможенного контроля). Актуальные условия бронирования уточняйте на официальной странице филиала."
+        },
+        "address": {
+          "en": "Arrival Hall, Larnaka International Airport",
+          "el": "Αίθουσα Αφίξεων, Διεθνές Αεροδρόμιο Λάρνακας",
+          "ru": "Arrival Hall, Международный аэропорт Ларнаки"
+        },
+        "serviceType": "car-rental",
+        "editorialStatus": "editorial",
+        "searchKeywords": [
+          "SIXT",
+          "Larnaka",
+          "Larnaca Airport",
+          "LCA",
+          "аэропорт Ларнаки"
+        ],
+        "phones": [
+          "+357 25 257724"
+        ],
+        "website": "https://www.sixt.ie/car-rental/cyprus/larnaca/larnaca-airport/",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://www.hermesairports.com/prepare-your-journey/fly-in/car-rentals",
+        "verifiedDate": "2026-12-07"
       }
     ]
   },
@@ -2574,6 +2618,203 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
           "+357 22 315000"
         ],
         "website": "https://www.miglioreinteriors.com",
+        "verifiedDate": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "hair-salons-barbershops",
+    "icon": "✂️",
+    "titles": {
+      "en": "Hair Salons & Barbershops",
+      "el": "Κομμωτήρια & Κουρεία",
+      "ru": "Парикмахерские и барбершопы"
+    },
+    "items": [
+      {
+        "id": "toniandguy-limassol",
+        "rank": 1,
+        "pinned_rank": true,
+        "city": "Limassol",
+        "type": "company",
+        "name": {
+          "en": "TONI&GUY Limassol",
+          "el": "TONI&GUY Λεμεσός",
+          "ru": "TONI&GUY Limassol"
+        },
+        "agency": {
+          "en": "Hair Salon • Limassol Branch",
+          "el": "Κομμωτήριο • Υποκατάστημα Λεμεσού",
+          "ru": "Парикмахерская • филиал в Лимассоле"
+        },
+        "description": {
+          "en": "TONI&GUY hairdressing salon branch in Limassol on Arch. Makariou III Avenue. Confirm appointments and branch services directly by phone or on the official salon page.",
+          "el": "Υποκατάστημα του κομμωτηρίου TONI&GUY στη Λεμεσό στη Λεωφόρο Αρχιεπισκόπου Μακαρίου Γ΄. Επιβεβαιώστε ραντεβού και υπηρεσίες απευθείας στο τηλέφωνο ή στον επίσημο ιστότοπο.",
+          "ru": "Филиал салона TONI&GUY в Лимассоле на проспекте Архиепископа Макариоса III. Запись и актуальные услуги филиала уточняйте по телефону или на официальной странице."
+        },
+        "address": {
+          "en": "280B Arch. Makariou III Avenue, 3105 Limassol",
+          "el": "Λεωφόρος Αρχ. Μακαρίου Γ΄ 280B, 3105 Λεμεσός",
+          "ru": "280B Arch. Makariou III Avenue, 3105 Лимассол"
+        },
+        "editorialStatus": "editorial",
+        "phones": [
+          "+357 25 550123"
+        ],
+        "website": "https://toniandguy.com/pages/limassol",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://toniandguy.com/pages/limassol",
+        "verifiedDate": "2026-12-07"
+      },
+      {
+        "id": "toniandguy-ledras-nicosia",
+        "rank": 2,
+        "city": "Nicosia",
+        "type": "company",
+        "name": {
+          "en": "TONI&GUY Ledras",
+          "el": "TONI&GUY Λήδρας",
+          "ru": "TONI&GUY Ledras"
+        },
+        "agency": {
+          "en": "Hair Salon • Ledras Street, Nicosia",
+          "el": "Κομμωτήριο • Οδός Λήδρας, Λευκωσία",
+          "ru": "Парикмахерская • ул. Ледрас, Никосия"
+        },
+        "description": {
+          "en": "TONI&GUY hairdressing salon on Ledras Street in Nicosia offering haircuts, hair colour, hair extensions, men's grooming, and keratin smoothing treatments.",
+          "el": "Κομμωτήριο TONI&GUY στην οδό Λήδρας στη Λευκωσία με υπηρεσίες κουρέματος, βαφής, hair extensions, ανδρικής περιποίησης και θεραπείας κερατίνης.",
+          "ru": "Филиал салона TONI&GUY на улице Ледрас в Никосии: стрижки, окрашивание, наращивание волос, мужской груминг и кератиновое выпрямление."
+        },
+        "address": {
+          "en": "109 Ledras Street, 1011 Nicosia",
+          "el": "Οδός Λήδρας 109, 1011 Λευκωσία",
+          "ru": "109 Ledras Street, 1011 Никосия"
+        },
+        "editorialStatus": "editorial",
+        "phones": [
+          "+357 22 456020"
+        ],
+        "website": "https://www.toniandguy.com.cy/ledraas",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://www.toniandguy.com.cy/ledraas",
+        "verifiedDate": "2026-12-07"
+      },
+      {
+        "id": "kostas-hair-beauty-kolossi",
+        "rank": 3,
+        "city": "Limassol",
+        "type": "company",
+        "name": {
+          "en": "Kostas Hair & Beauty Center (Kolossi)",
+          "el": "Kostas Hair & Beauty Center (Κολόσσι)",
+          "ru": "Kostas Hair & Beauty Center (Колосси)"
+        },
+        "agency": {
+          "en": "Hair Salon, Barber Shop & Beauty Center • Kolossi, Limassol district",
+          "el": "Κομμωτήριο, Κουρείο & Κέντρο Αισθητικής • Κολόσσι, επαρχία Λεμεσού",
+          "ru": "Парикмахерская, барбершоп и центр красоты • Колосси, район Лимассола"
+        },
+        "description": {
+          "en": "Limassol district branch of Kostas Hair & Beauty Center located in Kolossi (70 Apostolou Louka), offering ladies hair salon, barber shop, hair extensions, and beauty center services.",
+          "el": "Υποκατάστημα του Kostas Hair & Beauty Center στο Κολόσσι (Αποστόλου Λουκά 70, επαρχία Λεμεσού) με γυναικείο κομμωτήριο, κουρείο, hair extensions και υπηρεσίες αισθητικής.",
+          "ru": "Филиал Kostas Hair & Beauty Center в районе Колосси под Лимассолом (70 Apostolou Louka): женский зал, барбершоп, наращивание волос и услуги центра красоты."
+        },
+        "address": {
+          "en": "70 Apostolou Louka, Kolossi, 4632 Limassol district",
+          "el": "Αποστόλου Λουκά 70, Κολόσσι, 4632 Λεμεσός",
+          "ru": "70 Apostolou Louka, Kolossi (Колосси), 4632 район Лимассола"
+        },
+        "editorialStatus": "editorial",
+        "searchKeywords": [
+          "Kolossi",
+          "Κολόσσι",
+          "Колосси"
+        ],
+        "phones": [
+          "+357 25 935279"
+        ],
+        "website": "https://kostashair.com.cy/contact/",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://kostashair.com.cy/contact/",
+        "verifiedDate": "2026-12-07"
+      },
+      {
+        "id": "extrano-barber-shop-larnaca",
+        "rank": 4,
+        "city": "Larnaca",
+        "type": "company",
+        "name": {
+          "en": "EXTRAÑO Barber Shop",
+          "el": "EXTRAÑO Barber Shop",
+          "ru": "EXTRAÑO Barber Shop"
+        },
+        "agency": {
+          "en": "Barber Shop • Larnaca",
+          "el": "Κουρείο • Λάρνακα",
+          "ru": "Барбершоп • Ларнака"
+        },
+        "description": {
+          "en": "Barber shop at 9 Poligyrou in Larnaca providing haircuts, beard trimming, and shampoo & styling by appointment.",
+          "el": "Κουρείο στην οδό Πολυγύρου 9 στη Λάρνακα για κούρεμα, περιποίηση γενειάδας και λούσιμο με styling κατόπιν ραντεβού.",
+          "ru": "Барбершоп на ул. Полигиру 9 в Ларнаке: мужские стрижки, оформление бороды, мытьё и укладка по предварительной записи."
+        },
+        "address": {
+          "en": "9 Poligyrou, Larnaca",
+          "el": "Πολυγύρου 9, Λάρνακα",
+          "ru": "9 Poligyrou, Ларнака"
+        },
+        "editorialStatus": "editorial",
+        "searchKeywords": [
+          "Extrano",
+          "Extraño"
+        ],
+        "phones": [
+          "+357 96 183666"
+        ],
+        "website": "https://www.extrano.cy/",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://www.extrano.cy/",
+        "verifiedDate": "2026-12-07"
+      },
+      {
+        "id": "marino-barbero-paphos",
+        "rank": 5,
+        "city": "Paphos",
+        "type": "company",
+        "name": {
+          "en": "Marino Barbero",
+          "el": "Marino Barbero",
+          "ru": "Marino Barbero"
+        },
+        "agency": {
+          "en": "Men's Barber Shop • Kato Paphos",
+          "el": "Ανδρικό Κουρείο • Κάτω Πάφος",
+          "ru": "Мужской барбершоп • Като Пафос"
+        },
+        "description": {
+          "en": "Men's barber shop in Kato Paphos (18A Pafias Afroditis) offering fades, classic cuts, and beard care. Direct booking via phone or WhatsApp.",
+          "el": "Ανδρικό κουρείο στην Κάτω Πάφο (Παφίας Αφροδίτης 18A) για fades, κλασικά κουρέματα και περιποίηση γενειάδας. Επικοινωνία τηλεφωνικά ή μέσω WhatsApp.",
+          "ru": "Мужской барбершоп в Като Пафосе (18A Pafias Afroditis): фейды, классические стрижки и уход за бородой. Запись по телефону или через WhatsApp."
+        },
+        "address": {
+          "en": "18A Pafias Afroditis, Kato Paphos, 8041 Paphos",
+          "el": "Παφίας Αφροδίτης 18A, Κάτω Πάφος, 8041 Πάφος",
+          "ru": "18A Pafias Afroditis, Kato Paphos, 8041 Пафос"
+        },
+        "editorialStatus": "editorial",
+        "searchKeywords": [
+          "Kato Paphos",
+          "Като Пафос",
+          "Κάτω Πάφος"
+        ],
+        "phones": [
+          "+357 95 900930"
+        ],
+        "whatsapp": "+35795900930",
+        "website": "https://marinobarbero.com/",
+        "contactCheckedOn": "2026-12-07",
+        "contactSource": "https://marinobarbero.com/",
         "verifiedDate": "2026-12-07"
       }
     ]

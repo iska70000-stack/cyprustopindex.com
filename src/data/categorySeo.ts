@@ -32,6 +32,11 @@ export const CATEGORY_SEO_SLUGS: Record<string, Record<Locale, string>> = {
     el: 'anakainiseis-kataskeves',
     ru: 'remont-stroitelstvo',
   },
+  'hair-salons-barbershops': {
+    en: 'hair-salons-barbershops',
+    el: 'kommotiria-koureia',
+    ru: 'parikmakherskie-barbershopy',
+  },
 };
 
 export function getCategoryRouteSlug(catSlug: string, lang: Locale): string {
@@ -90,6 +95,11 @@ const categoryCopy: Record<string, Record<Locale, [heading: string, description:
     en: ['Renovation & Building Contractors in Cyprus', 'Find Cyprus builders, renovation companies and interior designers by city. Compare project specialties and contact firms for quotes.'],
     el: ['Ανακαινίσεις και κατασκευαστικές εταιρείες στην Κύπρο', 'Βρείτε κατασκευαστές, συνεργεία ανακαίνισης και σχεδιαστές εσωτερικών χώρων ανά πόλη και ζητήστε προσφορά απευθείας.'],
     ru: ['Ремонт и строительные подрядчики на Кипре', 'Найдите строителей, ремонтные компании и дизайнеров интерьера по городу. Сравните специализации и запросите сметы напрямую.'],
+  },
+  'hair-salons-barbershops': {
+    en: ['Hair Salons & Barbershops in Cyprus', 'Find hair salons and barbershops by city in Cyprus with verified branch addresses and direct phone or WhatsApp contacts.'],
+    el: ['Κομμωτήρια & Κουρεία στην Κύπρο', 'Βρείτε κομμωτήρια και κουρεία ανά πόλη στην Κύπρο με επιβεβαιωμένες διευθύνσεις και άμεση επικοινωνία.'],
+    ru: ['Парикмахерские и барбершопы на Кипре', 'Найдите парикмахерские и барбершопы по городам Кипра с точными адресами филиалов и прямыми контактами.'],
   },
 };
 

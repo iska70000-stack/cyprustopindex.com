@@ -120,6 +120,8 @@ const labels = {
     back: 'Back to category',
     ownerPrompt: 'Is this your business?',
     suggestCorrection: 'Suggest a correction',
+    editorialBadge: 'Editorial listing',
+    ownerVerifiedBadge: 'Owner verified',
   },
   el: {
     home: 'Αρχική',
@@ -139,6 +141,8 @@ const labels = {
     back: 'Επιστροφή στην κατηγορία',
     ownerPrompt: 'Είναι η επιχείρησή σας;',
     suggestCorrection: 'Προτείνετε διόρθωση',
+    editorialBadge: 'Συντακτική καταχώριση',
+    ownerVerifiedBadge: 'Επιβεβαιωμένο από ιδιοκτήτη',
   },
   ru: {
     home: 'Главная',
@@ -158,6 +162,8 @@ const labels = {
     back: 'Назад в категорию',
     ownerPrompt: 'Это ваша компания?',
     suggestCorrection: 'Предложить исправление',
+    editorialBadge: 'Редакционная карточка',
+    ownerVerifiedBadge: 'Подтверждено владельцем',
   },
 }[currentLang];
 const trail = [
@@ -184,7 +190,14 @@ const trail = [
     </nav>
 
     <article class="rounded-2xl bg-cti-surface border border-cti-border p-4 sm:p-6 shadow-[0_1px_4px_rgba(35,31,27,0.04)]">
-      <p class="mb-2 text-sm font-medium text-cti-muted">{cityName}</p>
+      <div class="mb-2 flex flex-wrap items-center gap-2 text-sm text-cti-muted">
+        <span class="font-medium">{cityName}</span>
+        {item.editorialStatus && (
+          <span class="rounded-md border border-cti-divider bg-cti-bar px-2 py-0.5 text-[11px] font-medium text-cti-muted">
+            {item.editorialStatus === 'owner-verified' ? labels.ownerVerifiedBadge : labels.editorialBadge}
+          </span>
+        )}
+      </div>
 
       <h1 class="text-2xl sm:text-3xl font-bold text-cti-text leading-tight">{itemName}</h1>
       <p class="mt-1.5 text-sm font-medium text-cti-gold">{itemSpec}</p>

@@ -55,6 +55,7 @@ export function businessSchema(cat: DirectoryCategory, item: DirectoryItem, lang
   if (cat.slug === 'car-rental-mobility') {
     type = item.serviceType === 'airport-shuttle' ? 'LocalBusiness' : 'AutoRental';
   }
+  if (cat.slug === 'hair-salons-barbershops') type = 'HairSalon';
   if (isDentalListing(item)) type = 'Dentist';
 
   return {

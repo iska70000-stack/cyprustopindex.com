@@ -77,6 +77,15 @@ const CATEGORY_META = [
       ru: 'Ремонт, Строительство и Дизайн',
     },
   },
+  {
+    slug: 'hair-salons-barbershops',
+    icon: '✂️',
+    titles: {
+      en: 'Hair Salons & Barbershops',
+      el: 'Κομμωτήρια & Κουρεία',
+      ru: 'Парикмахерские и барбершопы',
+    },
+  },
 ];
 
 async function verifyWebsite(url, timeoutMs = 7000) {
@@ -215,7 +224,11 @@ async function main() {
         city: x.city,
         rating: x.rating,
         type: 'company',
-        languages: Array.isArray(x.languages) ? x.languages : ['EN', 'EL', 'RU'],
+        ...(Array.isArray(x.languages)
+          ? { languages: x.languages }
+          : x.editorialStatus
+            ? {}
+            : { languages: ['EN', 'EL', 'RU'] }),
         name: x.name,
         agency: x.agency,
         description: x.description,
@@ -224,6 +237,8 @@ async function main() {
         ...(x.postalAddress ? { postalAddress: x.postalAddress } : {}),
         ...(x.pickupPoints ? { pickupPoints: x.pickupPoints } : {}),
         ...(x.serviceType ? { serviceType: x.serviceType } : {}),
+        ...(x.editorialStatus ? { editorialStatus: x.editorialStatus } : {}),
+        ...(Array.isArray(x.searchKeywords) ? { searchKeywords: x.searchKeywords } : {}),
         phones: x.phones,
         ...(x.whatsapp ? { whatsapp: x.whatsapp } : {}),
         website: x.website,
@@ -256,6 +271,8 @@ export interface DirectoryItem {
   postalAddress?: Record<Locale, string>;
   pickupPoints?: Record<Locale, string>;
   serviceType?: 'car-rental' | 'airport-shuttle';
+  editorialStatus?: 'editorial' | 'owner-verified';
+  searchKeywords?: string[];
   phones?: string[];
   whatsapp?: string;
   website?: string;
