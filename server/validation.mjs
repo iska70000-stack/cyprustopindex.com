@@ -125,23 +125,36 @@ export function validateAndNormalizeSubmission(body) {
     errors.push('Please select a valid Cyprus city (Limassol, Nicosia, Larnaca, or Paphos)');
   }
 
-  const normalizedPhone = normalizeCyprusPhone(body.phone);
-  if (!normalizedPhone) {
-    errors.push('Valid Republic of Cyprus phone number (+357 XX XXXXXX) is required');
-  } else if (normalizedPhone !== String(body.phone || '').trim()) {
-    autoNotes.push(`Телефон нормализован: ${normalizedPhone}`);
+  const rawPhone = String(body.phone || '').trim();
+  const phoneDigits = rawPhone.replace(/\D/g, '');
+  const normalizedCyprusPhone = normalizeCyprusPhone(rawPhone);
+  let finalPhone = rawPhone;
+  if (normalizedCyprusPhone) {
+    finalPhone = normalizedCyprusPhone;
+    if (normalizedCyprusPhone !== rawPhone) {
+      autoNotes.push(`Телефон нормализован: ${normalizedCyprusPhone}`);
+    }
+  } else if (phoneDigits.length >= 8 && phoneDigits.length <= 15) {
+    finalPhone = rawPhone.startsWith('+') ? rawPhone : `+${phoneDigits}`;
+    autoNotes.push(`Нестандартный / международный телефон: ${finalPhone}`);
+  } else {
+    errors.push('Valid phone number (8–15 digits, e.g. +357 25 000000) is required');
   }
 
   let normalizedWhatsapp = '';
   if (body.whatsapp && String(body.whatsapp).trim()) {
-    const wa = normalizeCyprusPhone(body.whatsapp);
-    if (!wa) {
-      errors.push('WhatsApp number must be a valid Cyprus +357 number');
-    } else {
-      normalizedWhatsapp = wa;
-      if (wa !== String(body.whatsapp).trim()) {
-        autoNotes.push(`WhatsApp нормализован: ${wa}`);
+    const rawWa = String(body.whatsapp).trim();
+    const waDigits = rawWa.replace(/\D/g, '');
+    const waCyprus = normalizeCyprusPhone(rawWa);
+    if (waCyprus) {
+      normalizedWhatsapp = waCyprus;
+      if (waCyprus !== rawWa) {
+        autoNotes.push(`WhatsApp нормализован: ${waCyprus}`);
       }
+    } else if (waDigits.length >= 8 && waDigits.length <= 15) {
+      normalizedWhatsapp = rawWa.startsWith('+') ? rawWa : `+${waDigits}`;
+    } else {
+      errors.push('WhatsApp number must contain 8–15 digits');
     }
   }
 
@@ -167,8 +180,8 @@ export function validateAndNormalizeSubmission(body) {
 
   const description = String(body.description || '').trim().replace(/\s+/g, ' ');
   const wordCount = description.split(/\s+/).filter(Boolean).length;
-  if (description.length < 10 || description.length > 150) {
-    errors.push('Description must be 10–150 characters');
+  if (description.length < 10 || description.length > 600) {
+    errors.push('Description must be 10–600 characters');
   } else if (containsUrl(description)) {
     errors.push('Please remove links from the description and place your URL in the Official Website field');
   } else if (wordCount < 3 || /(.)\1{5,}/.test(description)) {
@@ -203,7 +216,7 @@ export function validateAndNormalizeSubmission(body) {
       name,
       categorySlug,
       city,
-      phone: normalizedPhone || String(body.phone || '').trim(),
+      phone: finalPhone,
       whatsapp: normalizedWhatsapp,
       website: webRes.value || '',
       address,

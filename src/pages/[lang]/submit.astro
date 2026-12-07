@@ -14,7 +14,7 @@ const { lang } = Astro.params;
 const currentLang = (lang as Locale) || 'en';
 const apiUrl = '/api/submissions';
 const minDescriptionLength = 10;
-const maxDescriptionLength = 150;
+const maxDescriptionLength = 600;
 
 const t = {
   en: {
@@ -223,9 +223,10 @@ const t = {
           <input
             id="bizWebsite"
             name="website"
-            type="url"
+            type="text"
+            inputmode="url"
             autocomplete="url"
-            placeholder="https://example.com.cy"
+            placeholder="example.com.cy"
             aria-describedby="bizWebsiteHint"
             class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
@@ -333,16 +334,10 @@ const t = {
   const cyprusCheckbox = document.getElementById('bizCyprusConfirmed');
 
   const urlRegex = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|cy|eu|ru|gr|co|ai|biz|info)\b)/i;
-  const cyprusLocalRe = /^(?:22|23|24|25|26|70|77|80|94|95|96|97|99)\d{6}$/;
 
   function isValidCyprusPhone(raw) {
     const digits = String(raw || '').replace(/\D/g, '');
-    let local = '';
-    if (digits.startsWith('00357') && digits.length === 13) local = digits.slice(5);
-    else if (digits.startsWith('357') && digits.length === 11) local = digits.slice(3);
-    else if (digits.length === 8) local = digits;
-    else return false;
-    return cyprusLocalRe.test(local);
+    return digits.length >= 8 && digits.length <= 15;
   }
 
   function showError(msg) {
