@@ -2077,7 +2077,14 @@
     ],
     "website": "https://toniandguy.com/pages/limassol",
     "contactCheckedOn": "2026-12-07",
-    "contactSource": "https://toniandguy.com/pages/limassol"
+    "contactSource": "https://toniandguy.com/pages/limassol",
+    "searchKeywords": [
+      "hairdresser",
+      "hair salon",
+      "κομμωτήριο",
+      "παрикмахерская",
+      "салон красоты"
+    ]
   },
   {
     "id": "toniandguy-ledras-nicosia",
@@ -2109,7 +2116,14 @@
     ],
     "website": "https://www.toniandguy.com.cy/ledraas",
     "contactCheckedOn": "2026-12-07",
-    "contactSource": "https://www.toniandguy.com.cy/ledraas"
+    "contactSource": "https://www.toniandguy.com.cy/ledraas",
+    "searchKeywords": [
+      "hairdresser",
+      "hair salon",
+      "κομμωτήριο",
+      "παрикмахерская",
+      "men's grooming"
+    ]
   },
   {
     "id": "kostas-hair-beauty-kolossi",
@@ -2119,7 +2133,15 @@
     "searchKeywords": [
       "Kolossi",
       "Κολόσσι",
-      "Колосси"
+      "Колосси",
+      "hairdresser",
+      "hair salon",
+      "barber",
+      "barbershop",
+      "κομμωτήριο",
+      "κουρείο",
+      "παрикмахерская",
+      "барбершоп"
     ],
     "name": {
       "en": "Kostas Hair & Beauty Center (Kolossi)",
@@ -2155,7 +2177,11 @@
     "editorialStatus": "editorial",
     "searchKeywords": [
       "Extrano",
-      "Extraño"
+      "Extraño",
+      "barber",
+      "barbershop",
+      "κουρείο",
+      "барбершоп"
     ],
     "name": {
       "en": "EXTRAÑO Barber Shop",
@@ -2192,7 +2218,11 @@
     "searchKeywords": [
       "Kato Paphos",
       "Като Пафос",
-      "Κάτω Πάφος"
+      "Κάτω Πάφος",
+      "barber",
+      "barbershop",
+      "κουρείο",
+      "барбершоп"
     ],
     "name": {
       "en": "Marino Barbero",

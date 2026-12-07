@@ -2658,6 +2658,13 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
           "ru": "280B Arch. Makariou III Avenue, 3105 Лимассол"
         },
         "editorialStatus": "editorial",
+        "searchKeywords": [
+          "hairdresser",
+          "hair salon",
+          "κομμωτήριο",
+          "παрикмахерская",
+          "салон красоты"
+        ],
         "phones": [
           "+357 25 550123"
         ],
@@ -2692,6 +2699,13 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
           "ru": "109 Ledras Street, 1011 Никосия"
         },
         "editorialStatus": "editorial",
+        "searchKeywords": [
+          "hairdresser",
+          "hair salon",
+          "κομμωτήριο",
+          "παрикмахерская",
+          "men's grooming"
+        ],
         "phones": [
           "+357 22 456020"
         ],
@@ -2729,7 +2743,15 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
         "searchKeywords": [
           "Kolossi",
           "Κολόσσι",
-          "Колосси"
+          "Колосси",
+          "hairdresser",
+          "hair salon",
+          "barber",
+          "barbershop",
+          "κομμωτήριο",
+          "κουρείο",
+          "παрикмахерская",
+          "барбершоп"
         ],
         "phones": [
           "+357 25 935279"
@@ -2767,7 +2789,11 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
         "editorialStatus": "editorial",
         "searchKeywords": [
           "Extrano",
-          "Extraño"
+          "Extraño",
+          "barber",
+          "barbershop",
+          "κουρείο",
+          "барбершоп"
         ],
         "phones": [
           "+357 96 183666"
@@ -2806,7 +2832,11 @@ export const VERIFIED_CATEGORIES: DirectoryCategory[] = [
         "searchKeywords": [
           "Kato Paphos",
           "Като Пафос",
-          "Κάτω Πάφος"
+          "Κάτω Πάφος",
+          "barber",
+          "barbershop",
+          "κουρείο",
+          "барбершоп"
         ],
         "phones": [
           "+357 95 900930"
