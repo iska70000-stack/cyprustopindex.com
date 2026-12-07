@@ -61,9 +61,9 @@ export const SELECTIONS: DirectorySelection[] = [
     category: 'medical-dental',
     name: { en: 'Dentists and Dental Clinics in Cyprus', el: 'Οδοντίατροι και οδοντιατρεία στην Κύπρο', ru: 'Стоматологи и стоматологии Кипра' },
     intro: {
-      en: 'Find dental practices in Limassol, Nicosia and Larnaca. Compare listed specialties and ask the clinic what a first visit includes, whether it participates in GeSY and which services are billed privately.',
-      el: 'Βρείτε οδοντιατρεία σε Λεμεσό, Λευκωσία και Λάρνακα. Συγκρίνετε ειδικότητες και ρωτήστε τι περιλαμβάνει η πρώτη επίσκεψη, εάν συμμετέχουν στο ΓεΣΥ και ποιες υπηρεσίες χρεώνονται ιδιωτικά.',
-      ru: 'Найдите стоматологии в Лимассоле, Никосии и Ларнаке. Сравните специализации и уточните, что входит в первичный приём, работает ли клиника с GeSY и какие услуги оплачиваются отдельно.',
+      en: 'Find dental practices in Limassol, Nicosia, Larnaca and Paphos. Compare listed specialties and ask the clinic what a first visit includes, whether it participates in GeSY and which services are billed privately.',
+      el: 'Βρείτε οδοντιατρεία σε Λεμεσό, Λευκωσία, Λάρνακα και Πάφο. Συγκρίνετε ειδικότητες και ρωτήστε τι περιλαμβάνει η πρώτη επίσκεψη, εάν συμμετέχουν στο ΓεΣΥ και ποιες υπηρεσίες χρεώνονται ιδιωτικά.',
+      ru: 'Найдите стоматологии в Лимассоле, Никосии, Ларнаке и Пафосе. Сравните специализации и уточните, что входит в первичный приём, работает ли клиника с GeSY и какие услуги оплачиваются отдельно.',
     },
   },
 ];

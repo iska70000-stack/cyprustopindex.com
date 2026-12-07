@@ -7,7 +7,7 @@ import { getCategoryRouteSlug, getCategoryUrl, getProfileUrl } from '../../../da
 import { sanitizePhone, sanitizeWhatsApp, stripLeadingEmoji } from '../../../utils/textUtils';
 import { CITY_NAMES } from '../../../data/directoryLocations';
 import { CATEGORY_GUIDES } from '../../../data/categoryGuides';
-import { breadcrumbs, businessSchema } from '../../../data/directorySchema';
+import { breadcrumbs, businessSchema, hasExactPhysicalAddress } from '../../../data/directorySchema';
 import { SELECTIONS, getCategoryCityUrl, getSelectionUrl } from '../../../data/directorySelections';
 
 export async function getStaticPaths() {
@@ -64,7 +64,11 @@ const itemAddr = item.address[currentLang] || item.address.en;
 const itemSpec = item.agency?.[currentLang] || stripLeadingEmoji(cat.titles[currentLang]);
 const cleanPhone = item.phones?.[0] ? sanitizePhone(item.phones[0]) : '';
 const cleanWa = item.whatsapp ? sanitizeWhatsApp(item.whatsapp) : '';
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name.en} ${item.address.en} Cyprus`)}`;
+const hasExactMap = hasExactPhysicalAddress(item);
+const mapUrl = hasExactMap
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name.en} ${item.address.en} Cyprus`)}`
+  : '';
+const correctionUrl = `/${currentLang}/submit/?mode=correction&listing=${encodeURIComponent(item.id)}&name=${encodeURIComponent(itemName)}&category=${encodeURIComponent(cat.slug)}&city=${encodeURIComponent(item.city)}`;
 
 const titleByLanguage = {
   en: `${itemName} in ${cityName}`,
@@ -101,44 +105,59 @@ const labels = {
   en: {
     home: 'Home',
     checked: 'Contact details checked',
+    source: 'Official source',
     website: 'Official website',
     related: 'Other providers in this category',
     sameCity: 'Browse this category by city',
     address: 'Address',
+    boardingPoints: 'Boarding & pickup points',
+    postalAddress: 'Postal address',
     city: 'City',
     phone: 'Phone',
     call: 'Call Now',
     whatsapp: 'Message on WhatsApp',
-    map: 'Map',
+    map: 'Route',
     back: 'Back to category',
+    ownerPrompt: 'Is this your business?',
+    suggestCorrection: 'Suggest a correction',
   },
   el: {
     home: 'Αρχική',
     checked: 'Έλεγχος στοιχείων επικοινωνίας',
+    source: 'Επίσημη πηγή',
     website: 'Επίσημος ιστότοπος',
     related: 'Άλλοι πάροχοι στην ίδια κατηγορία',
     sameCity: 'Προβολή κατηγορίας ανά πόλη',
     address: 'Διεύθυνση',
+    boardingPoints: 'Σημεία επιβίβασης',
+    postalAddress: 'Ταχυδρομική διεύθυνση',
     city: 'Πόλη',
     phone: 'Τηλέφωνο',
     call: 'Κλήση',
     whatsapp: 'Μήνυμα WhatsApp',
     map: 'Χάρτης',
     back: 'Επιστροφή στην κατηγορία',
+    ownerPrompt: 'Είναι η επιχείρησή σας;',
+    suggestCorrection: 'Προτείνετε διόρθωση',
   },
   ru: {
     home: 'Главная',
     checked: 'Контакты сверены',
+    source: 'Официальный источник',
     website: 'Официальный сайт',
     related: 'Другие компании в этой категории',
     sameCity: 'Смотреть категорию в этом городе',
     address: 'Адрес',
+    boardingPoints: 'Точки посадки',
+    postalAddress: 'Почтовый адрес',
     city: 'Город',
     phone: 'Телефон',
     call: 'Позвонить',
     whatsapp: 'Написать в WhatsApp',
-    map: 'Карта',
+    map: 'Маршрут',
     back: 'Назад в категорию',
+    ownerPrompt: 'Это ваша компания?',
+    suggestCorrection: 'Предложить исправление',
   },
 }[currentLang];
 const trail = [
@@ -191,17 +210,19 @@ const trail = [
             <span>{labels.whatsapp}</span>
           </a>
         )}
-        <a
-          href={mapUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 rounded-xl border border-cti-border bg-cti-surface min-h-11 px-4 py-2.5 text-sm font-medium text-cti-text hover:border-cti-gold transition"
-        >
-          <Icon name="map-pin" class="w-4 h-4 text-cti-gold" />
-          <span>{labels.map}</span>
-        </a>
+        {hasExactMap && (
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-xl border border-cti-border bg-cti-surface min-h-11 px-4 py-2.5 text-sm font-medium text-cti-text hover:border-cti-gold transition"
+          >
+            <Icon name="map-pin" class="w-4 h-4 text-cti-gold" />
+            <span>{labels.map}</span>
+          </a>
+        )}
         {item.website && (
-          <a href={item.website} class="inline-flex min-h-11 items-center rounded-xl border border-cti-border px-4 text-sm font-medium hover:border-cti-gold">
+          <a href={item.website} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center rounded-xl border border-cti-border px-4 text-sm font-medium hover:border-cti-gold">
             {labels.website}
           </a>
         )}
@@ -209,7 +230,7 @@ const trail = [
 
       <dl class="mt-5 grid gap-3 border-t border-cti-divider pt-4 text-sm sm:grid-cols-2">
         <div>
-          <dt class="text-cti-muted">{labels.address}</dt>
+          <dt class="text-cti-muted">{item.pickupPoints && !hasExactMap ? labels.boardingPoints : labels.address}</dt>
           <dd class="mt-1 font-medium">{itemAddr}</dd>
         </div>
         {cleanPhone && (
@@ -222,12 +243,45 @@ const trail = [
             </dd>
           </div>
         )}
+        {item.pickupPoints && hasExactMap && (
+          <div>
+            <dt class="text-cti-muted">{labels.boardingPoints}</dt>
+            <dd class="mt-1 font-medium">{item.pickupPoints[currentLang]}</dd>
+          </div>
+        )}
+        {item.postalAddress && (
+          <div>
+            <dt class="text-cti-muted">{labels.postalAddress}</dt>
+            <dd class="mt-1 font-medium">{item.postalAddress[currentLang]}</dd>
+          </div>
+        )}
       </dl>
+
       {checkedDate && (
         <p class="mt-4 text-sm text-cti-muted">
           {labels.checked} · <time datetime={item.contactCheckedOn}>{checkedDate}</time>
+          {item.contactSource && (
+            <>
+              {' · '}
+              <a href={item.contactSource} target="_blank" rel="noopener noreferrer" class="underline decoration-cti-gold underline-offset-4 hover:text-cti-text">
+                {labels.source}
+              </a>
+            </>
+          )}
         </p>
       )}
+
+      <div class="mt-5 rounded-xl border border-cti-divider bg-cti-bar/70 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <span class="text-sm font-medium text-cti-text">{labels.ownerPrompt}</span>
+        <a
+          href={correctionUrl}
+          data-suggest-correction
+          class="inline-flex min-h-10 items-center text-sm font-semibold text-cti-text underline decoration-cti-gold decoration-2 underline-offset-4 hover:text-cti-gold transition-colors"
+        >
+          {labels.suggestCorrection} →
+        </a>
+      </div>
+
       {immigrationSelection && immigrationPractice && (
         <section class="mt-4 border-t border-cti-divider pt-4">
           <h2 class="text-base font-bold">{practiceLabels[0]}</h2>

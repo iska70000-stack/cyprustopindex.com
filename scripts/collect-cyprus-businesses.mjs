@@ -215,15 +215,20 @@ async function main() {
         city: x.city,
         rating: x.rating,
         type: 'company',
-        languages: ['EN', 'EL', 'RU'],
+        languages: Array.isArray(x.languages) ? x.languages : ['EN', 'EL', 'RU'],
         name: x.name,
         agency: x.agency,
         description: x.description,
         address: x.address,
+        ...(x.hasExactAddress === false ? { hasExactAddress: false } : {}),
+        ...(x.postalAddress ? { postalAddress: x.postalAddress } : {}),
+        ...(x.pickupPoints ? { pickupPoints: x.pickupPoints } : {}),
+        ...(x.serviceType ? { serviceType: x.serviceType } : {}),
         phones: x.phones,
         ...(x.whatsapp ? { whatsapp: x.whatsapp } : {}),
         website: x.website,
         ...(x.contactCheckedOn ? { contactCheckedOn: x.contactCheckedOn } : {}),
+        ...(x.contactSource ? { contactSource: x.contactSource } : {}),
         verifiedDate: isoDate,
       }));
     return {
@@ -247,6 +252,10 @@ export interface DirectoryItem {
   name: Record<Locale, string>;
   description: Record<Locale, string>;
   address: Record<Locale, string>;
+  hasExactAddress?: boolean;
+  postalAddress?: Record<Locale, string>;
+  pickupPoints?: Record<Locale, string>;
+  serviceType?: 'car-rental' | 'airport-shuttle';
   phones?: string[];
   whatsapp?: string;
   website?: string;
@@ -255,6 +264,7 @@ export interface DirectoryItem {
   languages?: string[];
   verifiedDate?: string;
   contactCheckedOn?: string;
+  contactSource?: string;
 }
 
 export interface DirectoryCategory {

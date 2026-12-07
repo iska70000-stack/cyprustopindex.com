@@ -30,16 +30,31 @@ const dentists = new Set([
   'adamantio-dental-nicosia',
   'dr-onisiforou-limassol',
   'dental-house-larnaca',
+  'papadopoulos-dental-paphos',
+  'socratous-dental-paphos',
+  'dental-care-leonidou-paphos',
 ]);
 
 export function isDentalListing(item: DirectoryItem) {
   return dentists.has(item.id);
 }
 
+export function hasExactPhysicalAddress(item: DirectoryItem): boolean {
+  if (item.hasExactAddress === false) return false;
+  const addr = (item.address?.en || '').toLowerCase();
+  if (!addr || addr.length < 6) return false;
+  if (/(p\.?o\.?\s*box|service hub|delivery hub|service center|design hub|island-wide operations)/i.test(addr)) {
+    return false;
+  }
+  return true;
+}
+
 export function businessSchema(cat: DirectoryCategory, item: DirectoryItem, lang: Locale) {
   let type = 'LocalBusiness';
   if (cat.slug === 'lawyers-relocation') type = 'LegalService';
-  if (cat.slug === 'car-rental-mobility') type = 'AutoRental';
+  if (cat.slug === 'car-rental-mobility') {
+    type = item.serviceType === 'airport-shuttle' ? 'LocalBusiness' : 'AutoRental';
+  }
   if (isDentalListing(item)) type = 'Dentist';
 
   return {
@@ -51,7 +66,7 @@ export function businessSchema(cat: DirectoryCategory, item: DirectoryItem, lang
     mainEntityOfPage: `${activePreset.siteUrl}${getProfileUrl(cat.slug, item.id, lang)}`,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: item.address[lang],
+      streetAddress: item.postalAddress?.[lang] || item.address[lang],
       ...(item.city !== 'Island-wide' ? { addressLocality: item.city } : {}),
       addressCountry: 'CY',
     },

@@ -7,15 +7,16 @@ export const SUPPORTED_CATEGORIES = new Set([
   'renovation-construction',
 ]);
 
-export const SUPPORTED_CITIES = new Set(['Limassol', 'Nicosia', 'Larnaca', 'Paphos']);
+export const SUPPORTED_CITIES = new Set(['Limassol', 'Nicosia', 'Larnaca', 'Paphos', 'Island-wide']);
 
 const URL_PATTERN = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|cy|eu|ru|gr|co|ai|biz|info)\b)/i;
 const CYPRUS_PREFIX_RE = /^(?:22|23|24|25|26|70|77|80|94|95|96|97|99)\d{6}$/;
+const LISTING_ID_RE = /^[a-z0-9][a-z0-9-]{1,99}$/i;
 
 const CATEGORY_KEYWORDS = {
   'real-estate': ['real estate', 'realtor', 'property', 'apartment', 'villa', 'brokerage', 'title deed', 'недвиж', 'риелтор', 'аренда квартир', 'ακίνητα', 'μεσιτ'],
   'lawyers-relocation': ['lawyer', 'advocate', 'law firm', 'legal', 'non-dom', 'pink slip', 'immigration', 'visas', 'tax advisory', 'юрист', 'адвокат', 'внж', 'пмж', 'налог', 'δικηγόρ', 'νομικ'],
-  'car-rental-mobility': ['car rental', 'rent a car', 'car hire', 'airport transfer', 'taxi', 'chauffeur', 'прокат авто', 'аренда авто', 'трансфер', 'ενοικίαση αυτοκ'],
+  'car-rental-mobility': ['car rental', 'rent a car', 'car hire', 'airport transfer', 'shuttle', 'taxi', 'chauffeur', 'прокат авто', 'аренда авто', 'трансфер', 'шаттл', 'ενοικίαση αυτοκ'],
   'medical-dental': ['clinic', 'hospital', 'doctor', 'dental', 'dentist', 'implant', 'orthodont', 'gesy', 'клиник', 'врач', 'стоматолог', 'госпитал', 'ιατρ', 'οδοντ', 'κλινικ'],
   'it-business-services': ['software', 'saas', 'fintech', 'cybersecurity', 'audit', 'accounting', 'icpac', 'bookkeeping', 'ip box', 'разработк', 'бухгалтер', 'аудит', 'πληροφορικ', 'λογιστικ'],
   'renovation-construction': ['renovation', 'construction', 'contractor', 'interior design', 'architect', 'solar', 'photovoltaic', 'etek', 'hvac', 'ремонт', 'строитель', 'дизайн интерьер', 'солнечн', 'ανακαίν', 'κατασκευ'],
@@ -51,7 +52,7 @@ export function normalizeWebsiteUrl(raw) {
   try {
     parsed = new URL(withProto);
   } catch {
-    return { error: 'Website must be a valid URL (e.g. https://example.com.cy)' };
+    return { error: 'Website must be a valid URL (e.g. example.com.cy or https://example.com.cy)' };
   }
   if (!['http:', 'https:'].includes(parsed.protocol)) {
     return { error: 'Website must use http:// or https://' };
@@ -97,48 +98,92 @@ export function suggestCategoryFromText(currentCategory, name, description) {
 
 export function validateAndNormalizeSubmission(body) {
   const errors = [];
+  const fieldErrors = {};
   const autoNotes = [];
+
+  function addError(field, message) {
+    errors.push(message);
+    if (field && !fieldErrors[field]) {
+      fieldErrors[field] = message;
+    }
+  }
+
+  const submissionType = String(body.submissionType || 'new').trim().toLowerCase() === 'correction' ? 'correction' : 'new';
+  const isCorrection = submissionType === 'correction';
+  const targetListingId = isCorrection ? String(body.targetListingId || '').trim() : '';
+
+  if (isCorrection && !LISTING_ID_RE.test(targetListingId)) {
+    addError('targetListingId', 'Valid existing listing ID is required for a correction request');
+  }
 
   const sourceLang = String(body.sourceLang || 'en').trim().toLowerCase();
   if (!['en', 'el', 'ru'].includes(sourceLang)) {
-    errors.push('Invalid language');
+    addError('sourceLang', 'Invalid language');
   }
 
-  if (body.cyprusConfirmed !== true && body.cyprusConfirmed !== 'true' && body.cyprusConfirmed !== 'on') {
-    errors.push('Please confirm that your business actively operates in Cyprus');
+  if (!isCorrection && body.cyprusConfirmed !== true && body.cyprusConfirmed !== 'true' && body.cyprusConfirmed !== 'on') {
+    addError('cyprusConfirmed', 'Please confirm that your business actively operates in Cyprus');
   }
 
   const name = String(body.name || '').trim().replace(/\s+/g, ' ');
   if (name.length < 2 || name.length > 120) {
-    errors.push('Business name must be 2–120 characters');
+    addError('name', 'Business name must be 2–120 characters');
   } else if (containsUrl(name)) {
-    errors.push('Business name must not contain a website URL');
+    addError('name', 'Business name must not contain a website URL');
   }
 
-  const categorySlug = String(body.categorySlug || '').trim();
-  if (!SUPPORTED_CATEGORIES.has(categorySlug)) {
-    errors.push('Invalid category');
+  let categorySlug = String(body.categorySlug || '').trim();
+  if (!isCorrection) {
+    if (!SUPPORTED_CATEGORIES.has(categorySlug)) {
+      addError('categorySlug', 'Please select a valid category');
+    }
+  } else if (categorySlug && !SUPPORTED_CATEGORIES.has(categorySlug)) {
+    categorySlug = 'real-estate';
+  } else if (!categorySlug) {
+    categorySlug = 'real-estate';
   }
 
-  const city = String(body.city || '').trim();
-  if (!SUPPORTED_CITIES.has(city)) {
-    errors.push('Please select a valid Cyprus city (Limassol, Nicosia, Larnaca, or Paphos)');
+  const rawCity = String(body.city || '').trim();
+  const rawCustomCity = String(body.customCity || '').trim().replace(/\s+/g, ' ');
+  let finalCity = rawCity;
+  if (rawCity === '__other__') {
+    if (rawCustomCity.length < 2 || rawCustomCity.length > 60) {
+      addError('customCity', 'Please enter a city or town name (2–60 characters)');
+    } else if (containsUrl(rawCustomCity)) {
+      addError('customCity', 'City name must not contain a URL');
+    } else {
+      finalCity = rawCustomCity;
+      autoNotes.push(`Город вне стандартного списка: ${finalCity}`);
+    }
+  } else if (!SUPPORTED_CITIES.has(rawCity)) {
+    if (rawCity.length >= 2 && rawCity.length <= 60 && !containsUrl(rawCity)) {
+      finalCity = rawCity;
+      autoNotes.push(`Город вне стандартного списка: ${finalCity}`);
+    } else if (!isCorrection) {
+      addError('city', 'Please select a city or choose Other city');
+    } else {
+      finalCity = 'Limassol';
+    }
   }
 
   const rawPhone = String(body.phone || '').trim();
   const phoneDigits = rawPhone.replace(/\D/g, '');
-  const normalizedCyprusPhone = normalizeCyprusPhone(rawPhone);
-  let finalPhone = rawPhone;
-  if (normalizedCyprusPhone) {
-    finalPhone = normalizedCyprusPhone;
-    if (normalizedCyprusPhone !== rawPhone) {
-      autoNotes.push(`Телефон нормализован: ${normalizedCyprusPhone}`);
+  let finalPhone = '';
+  if (rawPhone) {
+    const normalizedCyprusPhone = normalizeCyprusPhone(rawPhone);
+    if (normalizedCyprusPhone) {
+      finalPhone = normalizedCyprusPhone;
+      if (normalizedCyprusPhone !== rawPhone) {
+        autoNotes.push(`Телефон нормализован: ${normalizedCyprusPhone}`);
+      }
+    } else if (phoneDigits.length >= 8 && phoneDigits.length <= 15) {
+      finalPhone = rawPhone.startsWith('+') ? rawPhone : `+${phoneDigits}`;
+      autoNotes.push(`Международный телефон: ${finalPhone}`);
+    } else {
+      addError('phone', 'Enter a valid phone number (8–15 digits, e.g. +357 25 000000)');
     }
-  } else if (phoneDigits.length >= 8 && phoneDigits.length <= 15) {
-    finalPhone = rawPhone.startsWith('+') ? rawPhone : `+${phoneDigits}`;
-    autoNotes.push(`Нестандартный / международный телефон: ${finalPhone}`);
-  } else {
-    errors.push('Valid phone number (8–15 digits, e.g. +357 25 000000) is required');
+  } else if (!isCorrection) {
+    addError('phone', 'Valid phone number (8–15 digits, e.g. +357 25 000000) is required');
   }
 
   let normalizedWhatsapp = '';
@@ -154,75 +199,76 @@ export function validateAndNormalizeSubmission(body) {
     } else if (waDigits.length >= 8 && waDigits.length <= 15) {
       normalizedWhatsapp = rawWa.startsWith('+') ? rawWa : `+${waDigits}`;
     } else {
-      errors.push('WhatsApp number must contain 8–15 digits');
+      addError('whatsapp', 'WhatsApp number must contain 8–15 digits');
     }
   }
 
   const webRes = normalizeWebsiteUrl(body.website);
   if (webRes.error) {
-    errors.push(webRes.error);
+    addError('website', webRes.error);
   } else if (webRes.cleaned && webRes.value) {
     autoNotes.push(`URL сайта очищен: ${webRes.value}`);
-  }
-
-  // Defensive validation if tools or workExampleUrl fields are ever sent via API
-  if (body.tools && containsUrl(body.tools)) {
-    errors.push('Tools field must list names separated by commas, not website URLs');
-  }
-  if (body.workExampleUrl && webRes.value) {
-    const exRes = normalizeWebsiteUrl(body.workExampleUrl);
-    if (exRes.error) {
-      errors.push('Case study / example URL must be a valid link');
-    } else if (exRes.value && exRes.value.toLowerCase() === webRes.value.toLowerCase()) {
-      errors.push('Example of work URL should point to a specific case/service page, not duplicate the homepage');
-    }
   }
 
   const description = String(body.description || '').trim().replace(/\s+/g, ' ');
   const wordCount = description.split(/\s+/).filter(Boolean).length;
   if (description.length < 10 || description.length > 600) {
-    errors.push('Description must be 10–600 characters');
-  } else if (containsUrl(description)) {
-    errors.push('Please remove links from the description and place your URL in the Official Website field');
+    addError(
+      'description',
+      isCorrection
+        ? 'Please describe the requested correction (10–600 characters)'
+        : 'Description must be 10–600 characters'
+    );
+  } else if (!isCorrection && containsUrl(description)) {
+    addError('description', 'Please remove links from the description and place your URL in the Website field');
   } else if (wordCount < 3 || /(.)\1{5,}/.test(description)) {
-    errors.push('Please write a clear description of your services (at least 3 words)');
+    addError(
+      'description',
+      isCorrection
+        ? 'Please clearly describe what should be updated (at least 3 words)'
+        : 'Please write a clear description of your services (at least 3 words)'
+    );
   }
 
   const email = String(body.applicantEmail || '').trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) {
-    errors.push('Valid applicant email is required');
+    addError('applicantEmail', 'Valid contact email is required');
   }
 
   const address = String(body.address || '').trim().replace(/\s+/g, ' ');
   if (address.length > 160) {
-    errors.push('Address must be 160 characters or fewer');
+    addError('address', 'Address must be 160 characters or fewer');
   } else if (address && containsUrl(address)) {
-    errors.push('Physical address must not contain URLs');
+    addError('address', 'Physical address must not contain URLs');
   }
 
-  const suggestedCategory = SUPPORTED_CATEGORIES.has(categorySlug)
-    ? suggestCategoryFromText(categorySlug, name, description)
-    : null;
+  const suggestedCategory =
+    !isCorrection && SUPPORTED_CATEGORIES.has(categorySlug)
+      ? suggestCategoryFromText(categorySlug, name, description)
+      : null;
   if (suggestedCategory) {
     autoNotes.push(`Возможная категория по описанию: ${suggestedCategory} (выбрана: ${categorySlug})`);
   }
 
   return {
     errors,
+    fieldErrors,
     autoNotes,
     suggestedCategory,
     normalized: {
+      submissionType,
+      targetListingId,
       sourceLang,
       name,
       categorySlug,
-      city,
+      city: finalCity,
       phone: finalPhone,
       whatsapp: normalizedWhatsapp,
       website: webRes.value || '',
       address,
       description,
       applicantEmail: email,
-      cyprusConfirmed: true,
+      cyprusConfirmed: !isCorrection ? true : Boolean(body.cyprusConfirmed),
     },
   };
 }

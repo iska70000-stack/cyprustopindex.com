@@ -3,456 +3,645 @@ import Layout from '../../layouts/Layout.astro';
 import { activePreset, type Locale } from '../../config/siteConfig';
 import { VERIFIED_CATEGORIES } from '../../data/verifiedDirectory';
 import { stripLeadingEmoji } from '../../utils/textUtils';
+import { CITY_NAMES } from '../../data/directoryLocations';
 
 export async function getStaticPaths() {
-  return activePreset.locales.map((lang) => ({
-    params: { lang },
-  }));
+  return activePreset.locales.map((lang) => ({ params: { lang } }));
 }
 
 const { lang } = Astro.params;
 const currentLang = (lang as Locale) || 'en';
-const apiUrl = '/api/submissions';
-const minDescriptionLength = 10;
-const maxDescriptionLength = 600;
+const apiEndpoint = import.meta.env.PUBLIC_SUBMISSIONS_API_URL || '/api/submissions';
+const cityOrder = ['Limassol', 'Nicosia', 'Larnaca', 'Paphos', 'Island-wide'] as const;
 
-const t = {
+const copy = {
   en: {
-    title: 'Add Business to CyprusTopIndex | Free Verification',
-    desc: 'Apply to add your company to the CyprusTopIndex directory. Include your services and contact details for editorial review.',
-    h1: 'Add Business to CyprusTopIndex',
-    subtitle: 'Submit your company’s services and contacts for editorial review. Applying is free.',
-    nameLabel: 'Business or Specialist Name *',
-    catLabel: 'Industry Category *',
-    cityLabel: 'City *',
-    addressLabel: 'Office / Street Address in Cyprus (optional)',
-    addressPlaceholder: 'e.g. Makariou III Ave 45, 3021 Limassol',
-    webLabel: 'Official Website',
-    webHint: 'Use your real domain (e.g. https://example.com.cy), not social-only redirects.',
-    phoneLabel: 'Phone (+357) *',
-    waLabel: 'WhatsApp (+357)',
-    descLabel: `Short Description (${minDescriptionLength}–${maxDescriptionLength} chars) *`,
-    descHint: 'Plain text describing your services in Cyprus. Do not paste links here.',
-    logoLabel: 'Company Logo (optional, JPG/PNG/WebP, max 2 MB)',
-    emailLabel: 'Contact Email (private, for status updates) *',
-    cyprusConfirmLabel: 'I confirm that this business physically operates and serves clients in the selected city of the Republic of Cyprus. *',
-    submitBtn: 'Submit for Moderation',
-    submittingBtn: 'Submitting...',
-    confirmTitle: 'Application received for moderation!',
-    confirmText: 'We will use the email address you provided for updates about your application.',
-    submissionError: 'We couldn’t send the application. Check your connection and try again.',
-    errUrlInName: 'Please enter the business name as plain text, without website links.',
-    errUrlInDesc: 'Please remove links from the description and enter your URL in the Official Website field.',
-    errUrlInAddr: 'Please enter a physical street address without URLs.',
-    errPhoneCyprus: 'Please enter a valid Republic of Cyprus phone number (+357 XX XXXXXX).',
-    errWaCyprus: 'WhatsApp must be a valid Cyprus +357 number.',
-    errDescWords: 'Please write a clear service description (at least 3 words).',
-    errCyprusConfirm: 'Please confirm that your business operates in the Republic of Cyprus.',
+    pageTitle: 'Add a Cyprus Business | CyprusTopIndex',
+    pageDesc: 'Submit a Cyprus business or suggest a correction to an existing listing. All submissions are reviewed before publication.',
+    h1: 'Add a business in Cyprus',
+    subtitle: 'Free listing review. Public details appear after editorial moderation.',
+    correctionH1: 'Suggest a correction',
+    correctionSubtitle: 'Tell us what needs to be updated. Public listing details only change after editorial review.',
+    correctionBannerPrefix: 'Updating listing:',
+    switchToNew: 'Need to add a new company instead?',
+    name: 'Business Name',
+    category: 'Category',
+    city: 'City',
+    otherCityOption: 'Other city',
+    customCityLabel: 'City or town name',
+    customCityPlaceholder: 'e.g. Paralimni, Ayia Napa, Polis',
+    phone: 'Phone',
+    phoneHint: 'Cyprus (+357) or international number, 8–15 digits',
+    phonePlaceholder: '+357 25 000000 or +44 ...',
+    whatsapp: 'WhatsApp (optional)',
+    whatsappHint: 'Optional — Cyprus or international number',
+    website: 'Official Website (optional)',
+    websiteHint: 'Domain without https:// is fine (e.g. mycompany.com.cy)',
+    websitePlaceholder: 'mycompany.com.cy',
+    address: 'Street Address (optional)',
+    addressPlaceholder: 'Street, building, postal code',
+    description: 'Short Service Description',
+    correctionDescription: 'What should be updated?',
+    descriptionHint: '10–600 characters, no links in text',
+    correctionDescriptionHint: 'Describe the exact change (phone, address, services, hours), 10–600 characters',
+    descriptionPlaceholder: 'Describe your core services, languages, and areas served in Cyprus...',
+    correctionDescriptionPlaceholder: 'Example: New phone number is +357 26 ..., clinic moved to ...',
+    email: 'Your Contact Email (private, not published)',
+    emailHint: 'Used only for editorial follow-up if needed',
+    cyprusCheck: 'I confirm this business actively operates in Cyprus.',
+    submitBtn: 'Submit for Review',
+    correctionSubmitBtn: 'Send Correction Proposal',
+    submitting: 'Submitting...',
+    successTitle: 'Submission received',
+    successBody: 'Your request is now queued for editorial moderation. Public directory data will only update after review. Reference ID:',
+    correctionSuccessTitle: 'Correction proposal received',
+    correctionSuccessBody: 'Thank you. Our editors will verify your update before changing the public listing. Reference ID:',
+    errGeneric: 'Could not submit right now. Your entered data is preserved — please try again.',
+    errNetwork: 'Network error. Your entered data is preserved — please check your connection and try again.',
+    errFixFields: 'Please review the highlighted fields below.',
+    optionalTag: '(optional)',
   },
   el: {
-    title: 'Προσθήκη Επιχείρησης | CyprusTopIndex',
-    desc: 'Υποβάλετε την επιχείρησή σας σε Λεμεσό, Λευκωσία, Λάρνακα ή Πάφο για επαλήθευση.',
-    h1: 'Προσθήκη Επιχείρησης στο CyprusTopIndex',
-    subtitle: 'Υποβάλετε δωρεάν τις υπηρεσίες και τα στοιχεία επικοινωνίας της επιχείρησής σας για έλεγχο.',
-    nameLabel: 'Επωνυμία Επιχείρησης *',
-    catLabel: 'Κατηγορία Κλάδου *',
-    cityLabel: 'Πόλη *',
-    addressLabel: 'Διεύθυνση στην Κύπρο (προαιρετικό)',
-    addressPlaceholder: 'π.χ. Λεωφ. Μακαρίου ΙΙΙ 45, 3021 Λεμεσός',
-    webLabel: 'Επίσημος Ιστότοπος',
-    webHint: 'Εισάγετε τον επίσημο ιστότοπο (π.χ. https://example.com.cy).',
-    phoneLabel: 'Τηλέφωνο (+357) *',
-    waLabel: 'WhatsApp (+357)',
-    descLabel: `Σύντομη Περιγραφή (${minDescriptionLength}–${maxDescriptionLength} χαρακτήρες) *`,
-    descHint: 'Περιγράψτε καθαρά τις υπηρεσίες σας στην Κύπρο, χωρίς συνδέσμους URL.',
-    logoLabel: 'Λογότυπο (προαιρετικό, JPG/PNG/WebP, έως 2 MB)',
-    emailLabel: 'Email Επικοινωνίας (ιδιωτικό) *',
-    cyprusConfirmLabel: 'Επιβεβαιώνω ότι η επιχείρηση λειτουργεί πραγματικά στην επιλεγμένη πόλη της Κυπριακής Δημοκρατίας. *',
+    pageTitle: 'Προσθήκη Επιχείρησης | CyprusTopIndex',
+    pageDesc: 'Υποβάλετε μια επιχείρηση στην Κύπρο ή προτείνετε διόρθωση υπάρχουσας καταχώρισης.',
+    h1: 'Προσθήκη επιχείρησης στην Κύπρο',
+    subtitle: 'Δωρεάν έλεγχος καταχώρισης. Τα στοιχεία δημοσιεύονται μετά από συντακτική έγκριση.',
+    correctionH1: 'Πρόταση διόρθωσης',
+    correctionSubtitle: 'Πείτε μας τι πρέπει να ενημερωθεί. Η δημόσια κάρτα αλλάζει μόνο μετά από έλεγχο.',
+    correctionBannerPrefix: 'Ενημέρωση καταχώρισης:',
+    switchToNew: 'Θέλετε να προσθέσετε νέα εταιρεία;',
+    name: 'Όνομα Επιχείρησης',
+    category: 'Κατηγορία',
+    city: 'Πόλη',
+    otherCityOption: 'Άλλη πόλη',
+    customCityLabel: 'Όνομα πόλης ή περιοχής',
+    customCityPlaceholder: 'π.χ. Παραλίμνι, Αγία Νάπα, Πόλις',
+    phone: 'Τηλέφωνο',
+    phoneHint: 'Κυπριακός (+357) ή διεθνής αριθμός, 8–15 ψηφία',
+    phonePlaceholder: '+357 25 000000 ή +30 ...',
+    whatsapp: 'WhatsApp (προαιρετικό)',
+    whatsappHint: 'Προαιρετικό — κυπριακός ή διεθνής αριθμός',
+    website: 'Επίσημος Ιστότοπος (προαιρετικό)',
+    websiteHint: 'Μπορείτε να γράψετε το domain χωρίς https:// (π.χ. company.com.cy)',
+    websitePlaceholder: 'company.com.cy',
+    address: 'Διεύθυνση (προαιρετικό)',
+    addressPlaceholder: 'Οδός, αριθμός, ταχυδρομικός κώδικας',
+    description: 'Σύντομη Περιγραφή Υπηρεσιών',
+    correctionDescription: 'Τι πρέπει να διορθωθεί;',
+    descriptionHint: '10–600 χαρακτήρες, χωρίς συνδέσμους στο κείμενο',
+    correctionDescriptionHint: 'Περιγράψτε ακριβώς τη διόρθωση (τηλέφωνο, διεύθυνση, υπηρεσίες), 10–600 χαρακτήρες',
+    descriptionPlaceholder: 'Περιγράψτε τις βασικές υπηρεσίες και τις περιοχές εξυπηρέτησης στην Κύπρο...',
+    correctionDescriptionPlaceholder: 'Π.χ. Το νέο τηλέφωνο είναι +357 26 ..., η νέα διεύθυνση είναι...',
+    email: 'Email επικοινωνίας (ιδιωτικό, δεν δημοσιεύεται)',
+    emailHint: 'Χρησιμοποιείται μόνο για επικοινωνία από τη σύνταξη',
+    cyprusCheck: 'Επιβεβαιώνω ότι η επιχείρηση δραστηριοποιείται ενεργά στην Κύπρο.',
     submitBtn: 'Υποβολή για Έλεγχο',
-    submittingBtn: 'Αποστολή...',
-    confirmTitle: 'Η αίτηση ελήφθη για έλεγχο!',
-    confirmText: 'Θα χρησιμοποιήσουμε το email που δηλώσατε για ενημερώσεις σχετικά με την αίτησή σας.',
-    submissionError: 'Η αίτηση δεν στάλθηκε. Ελέγξτε τη σύνδεσή σας και προσπαθήστε ξανά.',
-    errUrlInName: 'Η επωνυμία δεν πρέπει να περιέχει συνδέσμους (URL).',
-    errUrlInDesc: 'Αφαιρέστε συνδέσμους από την περιγραφή — βάλτε τον ιστότοπο στο πεδίο Ιστότοπος.',
-    errUrlInAddr: 'Η διεύθυνση δεν πρέπει να περιέχει συνδέσμους (URL).',
-    errPhoneCyprus: 'Εισάγετε έγκυρο κυπριακό τηλέφωνο (+357 XX XXXXXX).',
-    errWaCyprus: 'Το WhatsApp πρέπει να είναι έγκυρος κυπριακός αριθμός (+357).',
-    errDescWords: 'Γράψτε μια σαφή περιγραφή των υπηρεσιών σας (τουλάχιστον 3 λέξεις).',
-    errCyprusConfirm: 'Επιβεβαιώστε ότι η επιχείρηση λειτουργεί στην Κυπριακή Δημοκρατία.',
+    correctionSubmitBtn: 'Αποστολή Πρότασης Διόρθωσης',
+    submitting: 'Αποστολή...',
+    successTitle: 'Η αίτηση ελήφθη',
+    successBody: 'Η αίτησή σας βρίσκεται σε ουρά συντακτικού ελέγχου. Κωδικός αναφοράς:',
+    correctionSuccessTitle: 'Η πρόταση διόρθωσης ελήφθη',
+    correctionSuccessBody: 'Ευχαριστούμε. Η σύνταξη θα ελέγξει την αλλαγή πριν ενημερωθεί η δημόσια κάρτα. Κωδικός:',
+    errGeneric: 'Δεν ήταν δυνατή η αποστολή τώρα. Τα στοιχεία σας διατηρήθηκαν — δοκιμάστε ξανά.',
+    errNetwork: 'Σφάλμα δικτύου. Τα στοιχεία σας διατηρήθηκαν — ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
+    errFixFields: 'Ελέγξτε τα επισημασμένα πεδία παρακάτω.',
+    optionalTag: '(προαιρετικό)',
   },
   ru: {
-    title: 'Добавить бизнес на Кипре | CyprusTopIndex',
-    desc: 'Быстрая заявка на добавление компании в Лимассоле, Никосии, Ларнаке или Пафосе.',
-    h1: 'Добавить бизнес в CyprusTopIndex',
-    subtitle: 'Укажите услуги и контакты компании для редакционной проверки. Подача заявки бесплатна.',
-    nameLabel: 'Название компании или имя специалиста *',
-    catLabel: 'Сфера деятельности *',
-    cityLabel: 'Город *',
-    addressLabel: 'Физический адрес на Кипре (необязательно)',
-    addressPlaceholder: 'Напр.: Makariou III Ave 45, 3021 Limassol',
-    webLabel: 'Официальный сайт',
-    webHint: 'Укажите основной рабочий сайт компании (например, https://example.com.cy).',
-    phoneLabel: 'Телефон (+357) *',
-    waLabel: 'WhatsApp (+357)',
-    descLabel: `Краткое описание услуг (${minDescriptionLength}–${maxDescriptionLength} символов) *`,
-    descHint: 'Опишите услуги простым текстом без ссылок — сайт укажите в отдельном поле выше.',
-    logoLabel: 'Логотип компании (необязательно, JPG/PNG/WebP до 2 МБ)',
-    emailLabel: 'Email для уведомлений (не публикуется) *',
-    cyprusConfirmLabel: 'Подтверждаю, что компания реально работает и обслуживает клиентов в выбранном городе Республики Кипр. *',
+    pageTitle: 'Добавить компанию на Кипре | CyprusTopIndex',
+    pageDesc: 'Добавьте компанию на Кипре или предложите исправление существующей карточки. Все заявки проходят ручную модерацию.',
+    h1: 'Добавить компанию на Кипре',
+    subtitle: 'Бесплатное размещение. Карточка публикуется после проверки редакцией.',
+    correctionH1: 'Предложить исправление карточки',
+    correctionSubtitle: 'Опишите, что нужно обновить. Публичные данные изменятся только после проверки редакцией.',
+    correctionBannerPrefix: 'Исправление для карточки:',
+    switchToNew: 'Нужно добавить новую компанию?',
+    name: 'Название компании',
+    category: 'Категория',
+    city: 'Город',
+    otherCityOption: 'Другой город',
+    customCityLabel: 'Название города или населённого пункта',
+    customCityPlaceholder: 'например, Паралимни, Айя-Напа, Полис',
+    phone: 'Телефон',
+    phoneHint: 'Кипрский (+357) или международный номер, 8–15 цифр',
+    phonePlaceholder: '+357 25 000000 или +44 ...',
+    whatsapp: 'WhatsApp (необязательно)',
+    whatsappHint: 'Необязательно — кипрский или международный номер',
+    website: 'Официальный сайт (необязательно)',
+    websiteHint: 'Можно указать домен без https:// (например, clinic.com.cy)',
+    websitePlaceholder: 'clinic.com.cy',
+    address: 'Улица и адрес (необязательно)',
+    addressPlaceholder: 'Улица, дом, офис, индекс',
+    description: 'Краткое описание услуг',
+    correctionDescription: 'Что нужно исправить?',
+    descriptionHint: 'От 10 до 600 символов, без ссылок в тексте',
+    correctionDescriptionHint: 'Укажите точные правки (телефон, адрес, услуги, график), 10–600 символов',
+    descriptionPlaceholder: 'Опишите основные услуги, языки обслуживания и города на Кипре...',
+    correctionDescriptionPlaceholder: 'Например: новый телефон +357 26 ..., клиника переехала на ...',
+    email: 'Ваш email для связи (приватный, не публикуется)',
+    emailHint: 'Нужен только для связи редакции при проверке',
+    cyprusCheck: 'Подтверждаю, что компания активно работает на Кипре.',
     submitBtn: 'Отправить на модерацию',
-    submittingBtn: 'Отправка...',
-    confirmTitle: 'Заявка принята на модерацию!',
-    confirmText: 'Мы будем отправлять обновления о заявке на указанный вами email.',
-    submissionError: 'Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.',
-    errUrlInName: 'Название компании не должно содержать ссылки (http://, www. и домены).',
-    errUrlInDesc: 'Уберите ссылки из описания — укажите адрес сайта в поле «Официальный сайт».',
-    errUrlInAddr: 'Укажите физический адрес без ссылок.',
-    errPhoneCyprus: 'Укажите корректный кипрский номер телефона в формате +357 XX XXXXXX.',
-    errWaCyprus: 'Номер WhatsApp должен быть корректным кипрским номером (+357).',
-    errDescWords: 'Напишите понятное описание услуг (минимум 3 слова).',
-    errCyprusConfirm: 'Подтвердите, что компания действительно работает на Кипре.',
+    correctionSubmitBtn: 'Отправить предложение исправления',
+    submitting: 'Отправка...',
+    successTitle: 'Заявка получена',
+    successBody: 'Заявка отправлена на проверку редакцией. Публичные данные обновятся только после одобрения. Номер заявки:',
+    correctionSuccessTitle: 'Предложение исправления получено',
+    correctionSuccessBody: 'Спасибо! Редакция проверит данные перед обновлением публичной карточки. Номер заявки:',
+    errGeneric: 'Не удалось отправить заявку. Все введённые данные сохранены — попробуйте ещё раз.',
+    errNetwork: 'Ошибка сети. Все введённые данные сохранены — проверьте подключение и повторите.',
+    errFixFields: 'Пожалуйста, проверьте выделенные поля ниже.',
+    optionalTag: '(необязательно)',
   },
 }[currentLang];
 ---
 
 <Layout
-  title={t.title}
-  description={t.desc}
+  title={copy.pageTitle}
+  description={copy.pageDesc}
   currentLang={currentLang}
   currentPath={`/${currentLang}/submit/`}
-  noindex
+  noindex={true}
 >
-  <main class="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-    <h1 class="text-2xl sm:text-3xl font-bold text-cti-text leading-tight">{t.h1}</h1>
-    <p class="mt-2 text-sm text-cti-muted leading-relaxed">{t.subtitle}</p>
+  <main class="mx-auto max-w-2xl px-4 py-6 sm:py-10 sm:px-6">
+    <h1 id="formHeading" class="text-2xl sm:text-3xl font-bold text-cti-text tracking-tight">{copy.h1}</h1>
+    <p id="formSubtitle" class="mt-2 text-sm text-cti-muted leading-relaxed">{copy.subtitle}</p>
+
+    <div
+      id="correctionBanner"
+      class="hidden mt-4 rounded-xl border border-cti-gold/60 bg-cti-bar p-3.5 text-sm text-cti-text"
+    >
+      <div class="font-semibold">
+        {copy.correctionBannerPrefix} <span id="correctionListingName"></span>
+        <span class="ml-1 font-mono text-xs text-cti-muted">(<span id="correctionListingId"></span>)</span>
+      </div>
+      <a
+        href={`/${currentLang}/submit/`}
+        class="mt-1.5 inline-block text-xs font-semibold text-cti-muted underline decoration-cti-gold underline-offset-4 hover:text-cti-text"
+      >
+        {copy.switchToNew}
+      </a>
+    </div>
+
+    <div id="submissionSuccess" class="hidden mt-6 rounded-2xl border border-cti-open/40 bg-cti-open/10 p-5">
+      <h2 id="successTitle" class="text-base font-bold text-cti-text">{copy.successTitle}</h2>
+      <p class="mt-1 text-sm text-cti-text">
+        <span id="successBody">{copy.successBody}</span>
+        {' '}
+        <strong id="submissionRefId" class="font-mono"></strong>
+      </p>
+    </div>
 
     <form
-      id="submitBusinessForm"
-      data-api-url={apiUrl}
+      id="cyprusSubmitForm"
+      novalidate
+      class="mt-5 rounded-2xl border border-cti-border bg-cti-surface p-4 sm:p-6 space-y-4 shadow-[0_1px_4px_rgba(35,31,27,0.04)]"
+      data-api={apiEndpoint}
       data-lang={currentLang}
-      class="mt-6 rounded-2xl bg-cti-surface border border-cti-border p-5 sm:p-6 space-y-4 shadow-[0_1px_4px_rgba(35,31,27,0.04)]"
+      data-copy={JSON.stringify(copy)}
     >
+      <input type="hidden" name="submissionType" id="submissionType" value="new" />
+      <input type="hidden" name="targetListingId" id="targetListingId" value="" />
+
+      <!-- Business Name -->
       <div>
-        <label for="bizName" class="block text-xs font-semibold text-cti-text mb-1">{t.nameLabel}</label>
+        <label for="f-name" class="block text-sm font-semibold text-cti-text mb-1">
+          {copy.name} <span class="text-red-700" aria-hidden="true">*</span>
+        </label>
         <input
-          id="bizName"
+          id="f-name"
           name="name"
           type="text"
           required
           minlength="2"
           maxlength="120"
-          autocomplete="organization"
-          class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+          class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
         />
+        <p data-error-for="name" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
       </div>
 
+      <!-- Category & City -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label for="bizCategory" class="block text-xs font-semibold text-cti-text mb-1">{t.catLabel}</label>
+        <div id="categoryFieldWrap">
+          <label for="f-category" class="block text-sm font-semibold text-cti-text mb-1">
+            {copy.category} <span data-req-new class="text-red-700" aria-hidden="true">*</span>
+          </label>
           <select
-            id="bizCategory"
+            id="f-category"
             name="categorySlug"
             required
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           >
-            {VERIFIED_CATEGORIES.map((cat) => (
-              <option value={cat.slug}>{stripLeadingEmoji(cat.titles[currentLang])}</option>
+            {VERIFIED_CATEGORIES.map((c) => (
+              <option value={c.slug}>{stripLeadingEmoji(c.titles[currentLang])}</option>
             ))}
           </select>
+          <p data-error-for="categorySlug" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
 
         <div>
-          <label for="bizCity" class="block text-xs font-semibold text-cti-text mb-1">{t.cityLabel}</label>
+          <label for="f-city" class="block text-sm font-semibold text-cti-text mb-1">
+            {copy.city} <span data-req-new class="text-red-700" aria-hidden="true">*</span>
+          </label>
           <select
-            id="bizCity"
+            id="f-city"
             name="city"
             required
-            autocomplete="address-level2"
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           >
-            {activePreset.cities.map((c) => (
-              <option value={c}>{c}</option>
+            {cityOrder.map((city) => (
+              <option value={city}>{CITY_NAMES[city][currentLang]}</option>
             ))}
+            <option value="__other__">{copy.otherCityOption}</option>
           </select>
+          <p data-error-for="city" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
       </div>
 
-      <div>
-        <label for="bizAddress" class="block text-xs font-semibold text-cti-text mb-1">{t.addressLabel}</label>
+      <!-- Custom City (revealed when "Other city" is selected) -->
+      <div id="customCityWrap" class="hidden">
+        <label for="f-customCity" class="block text-sm font-semibold text-cti-text mb-1">
+          {copy.customCityLabel} <span class="text-red-700" aria-hidden="true">*</span>
+        </label>
         <input
-          id="bizAddress"
-          name="address"
+          id="f-customCity"
+          name="customCity"
           type="text"
-          maxlength="160"
-          autocomplete="street-address"
-          placeholder={t.addressPlaceholder}
-          class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+          maxlength="60"
+          placeholder={copy.customCityPlaceholder}
+          class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
         />
+        <p data-error-for="customCity" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
       </div>
 
+      <!-- Phone & WhatsApp -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label for="bizPhone" class="block text-xs font-semibold text-cti-text mb-1">{t.phoneLabel}</label>
+          <label for="f-phone" class="block text-sm font-semibold text-cti-text mb-1">
+            {copy.phone} <span data-req-new class="text-red-700" aria-hidden="true">*</span>
+          </label>
           <input
-            id="bizPhone"
+            id="f-phone"
             name="phone"
             type="tel"
             required
-            autocomplete="tel"
-            placeholder="+357 25 000 000"
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            placeholder={copy.phonePlaceholder}
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
+          <p class="mt-1 text-xs text-cti-muted">{copy.phoneHint}</p>
+          <p data-error-for="phone" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
 
         <div>
-          <label for="bizWa" class="block text-xs font-semibold text-cti-text mb-1">{t.waLabel}</label>
+          <label for="f-whatsapp" class="block text-sm font-semibold text-cti-text mb-1">{copy.whatsapp}</label>
           <input
-            id="bizWa"
+            id="f-whatsapp"
             name="whatsapp"
             type="tel"
-            placeholder="+357 99 000 000"
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            placeholder="+357 99 000000"
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
+          <p class="mt-1 text-xs text-cti-muted">{copy.whatsappHint}</p>
+          <p data-error-for="whatsapp" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
       </div>
 
+      <!-- Website & Address -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label for="bizWebsite" class="block text-xs font-semibold text-cti-text mb-1">{t.webLabel}</label>
+          <label for="f-website" class="block text-sm font-semibold text-cti-text mb-1">{copy.website}</label>
           <input
-            id="bizWebsite"
+            id="f-website"
             name="website"
             type="text"
             inputmode="url"
-            autocomplete="url"
-            placeholder="example.com.cy"
-            aria-describedby="bizWebsiteHint"
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            placeholder={copy.websitePlaceholder}
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
-          <p id="bizWebsiteHint" class="mt-1 text-[11px] text-cti-muted">{t.webHint}</p>
+          <p class="mt-1 text-xs text-cti-muted">{copy.websiteHint}</p>
+          <p data-error-for="website" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
 
         <div>
-          <label for="bizEmail" class="block text-xs font-semibold text-cti-text mb-1">{t.emailLabel}</label>
+          <label for="f-address" class="block text-sm font-semibold text-cti-text mb-1">{copy.address}</label>
           <input
-            id="bizEmail"
-            name="applicantEmail"
-            type="email"
-            required
-            autocomplete="email"
-            placeholder="info@example.com.cy"
-            class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+            id="f-address"
+            name="address"
+            type="text"
+            maxlength="160"
+            placeholder={copy.addressPlaceholder}
+            class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
           />
+          <p data-error-for="address" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
         </div>
       </div>
 
+      <!-- Description / Correction Details -->
       <div>
-        <label for="bizDesc" class="block text-xs font-semibold text-cti-text mb-1">{t.descLabel}</label>
+        <div class="flex items-baseline justify-between gap-2 mb-1">
+          <label id="descriptionLabel" for="f-description" class="block text-sm font-semibold text-cti-text">
+            {copy.description} <span class="text-red-700" aria-hidden="true">*</span>
+          </label>
+          <span id="descCounter" class="text-xs font-mono text-cti-muted">0 / 600</span>
+        </div>
         <textarea
-          id="bizDesc"
+          id="f-description"
           name="description"
-          rows="3"
           required
-          minlength={minDescriptionLength}
-          maxlength={maxDescriptionLength}
-          aria-describedby="bizDescHint"
-          class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
+          minlength="10"
+          maxlength="600"
+          rows="4"
+          placeholder={copy.descriptionPlaceholder}
+          class="w-full rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
         ></textarea>
-        <p id="bizDescHint" class="mt-1 text-[11px] text-cti-muted">{t.descHint}</p>
+        <p id="descriptionHint" class="mt-1 text-xs text-cti-muted">{copy.descriptionHint}</p>
+        <p data-error-for="description" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
       </div>
 
+      <!-- Contact Email -->
       <div>
-        <label for="bizLogo" class="block text-xs font-semibold text-cti-text mb-1">{t.logoLabel}</label>
+        <label for="f-email" class="block text-sm font-semibold text-cti-text mb-1">
+          {copy.email} <span class="text-red-700" aria-hidden="true">*</span>
+        </label>
         <input
-          id="bizLogo"
-          name="logo"
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          class="block w-full text-xs text-cti-muted file:mr-3 file:rounded-lg file:border file:border-cti-border file:bg-cti-bar file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-cti-text hover:file:bg-cti-catInactive"
+          id="f-email"
+          name="applicantEmail"
+          type="email"
+          required
+          maxlength="160"
+          class="w-full min-h-11 rounded-xl border border-cti-inputBorder bg-cti-pill px-3.5 py-2.5 text-base text-cti-text focus:border-cti-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-cti-gold/40"
         />
+        <p class="mt-1 text-xs text-cti-muted">{copy.emailHint}</p>
+        <p data-error-for="applicantEmail" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
       </div>
 
-      <label class="flex items-start gap-2.5 rounded-xl border border-cti-divider bg-cti-bar p-3 cursor-pointer">
-        <input
-          id="bizCyprusConfirmed"
-          name="cyprusConfirmed"
-          type="checkbox"
-          required
-          class="mt-0.5 h-4 w-4 shrink-0 rounded border-cti-inputBorder accent-cti-gold"
-        />
-        <span class="text-xs text-cti-text leading-snug">{t.cyprusConfirmLabel}</span>
-      </label>
+      <!-- Cyprus confirmation (new business mode) -->
+      <div id="cyprusCheckWrap">
+        <label class="flex items-start gap-2.5 text-sm text-cti-text cursor-pointer select-none">
+          <input
+            id="f-cyprusConfirmed"
+            name="cyprusConfirmed"
+            type="checkbox"
+            required
+            class="mt-1 h-4 w-4 rounded border-cti-inputBorder text-cti-gold focus:ring-cti-gold"
+          />
+          <span>{copy.cyprusCheck}</span>
+        </label>
+        <p data-error-for="cyprusConfirmed" class="hidden mt-1 text-xs font-medium text-red-700" role="alert"></p>
+      </div>
 
-      <p id="submissionError" role="alert" class="hidden text-sm font-medium text-cti-closed"></p>
+      <p id="submissionError" class="hidden rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-sm font-medium text-red-800" role="alert"></p>
 
       <button
-        id="submitBtn"
         type="submit"
-        class="w-full sm:w-auto rounded-xl bg-cti-text px-5 py-2.5 text-sm font-semibold text-cti-surface hover:opacity-90 transition cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cti-gold"
+        id="submitBtn"
+        class="w-full rounded-xl bg-cti-text min-h-12 py-3 text-sm font-semibold text-cti-surface hover:opacity-90 transition cursor-pointer disabled:opacity-60"
       >
-        {t.submitBtn}
+        {copy.submitBtn}
       </button>
     </form>
-
-    <!-- Submission confirmation -->
-    <section
-      id="confirmationScreen"
-      tabindex="-1"
-      aria-live="polite"
-      class="hidden mt-6 rounded-2xl bg-cti-surface border border-cti-gold p-6 shadow-md space-y-4"
-    >
-      <div class="flex items-center gap-2 text-cti-open font-bold text-base sm:text-lg">
-        <span aria-hidden="true">✅</span>
-        <h2>{t.confirmTitle}</h2>
-      </div>
-
-      <p class="text-sm text-cti-text leading-relaxed">{t.confirmText}</p>
-    </section>
   </main>
 </Layout>
 
-<script
-  define:vars={{
-    submittingText: t.submittingBtn,
-    submitText: t.submitBtn,
-    errorText: t.submissionError,
-    errUrlInName: t.errUrlInName,
-    errUrlInDesc: t.errUrlInDesc,
-    errUrlInAddr: t.errUrlInAddr,
-    errPhoneCyprus: t.errPhoneCyprus,
-    errWaCyprus: t.errWaCyprus,
-    errDescWords: t.errDescWords,
-    errCyprusConfirm: t.errCyprusConfirm,
-  }}
->
-  const form = document.getElementById('submitBusinessForm');
-  const submitBtn = document.getElementById('submitBtn');
-  const confirmScreen = document.getElementById('confirmationScreen');
-  const errorStatus = document.getElementById('submissionError');
-  const logoInput = document.getElementById('bizLogo');
-  const cyprusCheckbox = document.getElementById('bizCyprusConfirmed');
+<script>
+  (() => {
+    const form = document.getElementById('cyprusSubmitForm') as HTMLFormElement | null;
+    if (!form) return;
 
-  const urlRegex = /(?:https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|cy|eu|ru|gr|co|ai|biz|info)\b)/i;
+    const copy = JSON.parse(form.dataset.copy || '{}');
+    const api = form.dataset.api || '/api/submissions';
+    const lang = form.dataset.lang || 'en';
 
-  function isValidCyprusPhone(raw) {
-    const digits = String(raw || '').replace(/\D/g, '');
-    return digits.length >= 8 && digits.length <= 15;
-  }
+    const headingEl = document.getElementById('formHeading');
+    const subtitleEl = document.getElementById('formSubtitle');
+    const correctionBanner = document.getElementById('correctionBanner');
+    const correctionListingName = document.getElementById('correctionListingName');
+    const correctionListingId = document.getElementById('correctionListingId');
+    const submissionTypeInput = document.getElementById('submissionType') as HTMLInputElement | null;
+    const targetListingIdInput = document.getElementById('targetListingId') as HTMLInputElement | null;
+    const nameInput = document.getElementById('f-name') as HTMLInputElement | null;
+    const catSelect = document.getElementById('f-category') as HTMLSelectElement | null;
+    const citySelect = document.getElementById('f-city') as HTMLSelectElement | null;
+    const customCityWrap = document.getElementById('customCityWrap');
+    const customCityInput = document.getElementById('f-customCity') as HTMLInputElement | null;
+    const phoneInput = document.getElementById('f-phone') as HTMLInputElement | null;
+    const descInput = document.getElementById('f-description') as HTMLTextAreaElement | null;
+    const descCounter = document.getElementById('descCounter');
+    const descLabel = document.getElementById('descriptionLabel');
+    const descHint = document.getElementById('descriptionHint');
+    const cyprusCheckWrap = document.getElementById('cyprusCheckWrap');
+    const cyprusCheck = document.getElementById('f-cyprusConfirmed') as HTMLInputElement | null;
+    const submitBtn = document.getElementById('submitBtn') as HTMLButtonElement | null;
+    const errEl = document.getElementById('submissionError');
+    const okEl = document.getElementById('submissionSuccess');
+    const okTitle = document.getElementById('successTitle');
+    const okBody = document.getElementById('successBody');
+    const refEl = document.getElementById('submissionRefId');
 
-  function showError(msg) {
-    if (!errorStatus) return;
-    errorStatus.textContent = msg;
-    errorStatus.classList.remove('hidden');
-  }
+    // Parse query params for correction mode
+    const params = new URLSearchParams(window.location.search);
+    const isCorrection = params.get('mode') === 'correction' && Boolean(params.get('listing'));
+    const listingParam = (params.get('listing') || '').trim();
+    const nameParam = (params.get('name') || '').trim();
+    const catParam = (params.get('category') || '').trim();
+    const cityParam = (params.get('city') || '').trim();
 
-  let imageDataUrl = '';
-  logoInput?.addEventListener('change', () => {
-    const file = logoInput.files?.[0];
-    if (!file || file.size > 2 * 1024 * 1024) {
-      imageDataUrl = '';
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      imageDataUrl = typeof reader.result === 'string' ? reader.result : '';
-    };
-    reader.readAsDataURL(file);
-  });
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    errorStatus?.classList.add('hidden');
-
-    if (!form.checkValidity()) {
-      form.reportValidity();
-      return;
-    }
-
-    const fd = new FormData(form);
-    const name = String(fd.get('name') || '').trim();
-    const address = String(fd.get('address') || '').trim();
-    const phone = String(fd.get('phone') || '').trim();
-    const whatsapp = String(fd.get('whatsapp') || '').trim();
-    const description = String(fd.get('description') || '').trim();
-
-    if (urlRegex.test(name)) {
-      showError(errUrlInName);
-      return;
-    }
-    if (address && urlRegex.test(address)) {
-      showError(errUrlInAddr);
-      return;
-    }
-    if (!isValidCyprusPhone(phone)) {
-      showError(errPhoneCyprus);
-      return;
-    }
-    if (whatsapp && !isValidCyprusPhone(whatsapp)) {
-      showError(errWaCyprus);
-      return;
-    }
-    if (urlRegex.test(description)) {
-      showError(errUrlInDesc);
-      return;
-    }
-    if (description.split(/\s+/).filter(Boolean).length < 3) {
-      showError(errDescWords);
-      return;
-    }
-    if (!cyprusCheckbox?.checked) {
-      showError(errCyprusConfirm);
-      return;
+    if (isCorrection) {
+      if (submissionTypeInput) submissionTypeInput.value = 'correction';
+      if (targetListingIdInput) targetListingIdInput.value = listingParam;
+      if (headingEl) headingEl.textContent = copy.correctionH1;
+      if (subtitleEl) subtitleEl.textContent = copy.correctionSubtitle;
+      if (correctionBanner) correctionBanner.classList.remove('hidden');
+      if (correctionListingName) correctionListingName.textContent = nameParam || listingParam;
+      if (correctionListingId) correctionListingId.textContent = listingParam;
+      if (nameInput && nameParam) nameInput.value = nameParam;
+      if (catSelect && catParam && Array.from(catSelect.options).some((o) => o.value === catParam)) {
+        catSelect.value = catParam;
+      }
+      if (citySelect && cityParam) {
+        if (Array.from(citySelect.options).some((o) => o.value === cityParam)) {
+          citySelect.value = cityParam;
+        } else {
+          citySelect.value = '__other__';
+          if (customCityInput) customCityInput.value = cityParam;
+        }
+      }
+      if (phoneInput) phoneInput.required = false;
+      if (cyprusCheck) cyprusCheck.required = false;
+      if (cyprusCheckWrap) cyprusCheckWrap.classList.add('hidden');
+      if (descLabel) descLabel.innerHTML = `${copy.correctionDescription} <span class="text-red-700" aria-hidden="true">*</span>`;
+      if (descHint) descHint.textContent = copy.correctionDescriptionHint;
+      if (descInput) descInput.placeholder = copy.correctionDescriptionPlaceholder;
+      if (submitBtn) submitBtn.textContent = copy.correctionSubmitBtn;
+      form.querySelectorAll('[data-req-new]').forEach((el) => el.classList.add('hidden'));
     }
 
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.textContent = submittingText;
+    function syncCustomCity() {
+      const isOther = citySelect?.value === '__other__';
+      customCityWrap?.classList.toggle('hidden', !isOther);
+      if (customCityInput) {
+        customCityInput.required = isOther;
+      }
     }
+    citySelect?.addEventListener('change', syncCustomCity);
+    syncCustomCity();
 
-    const payload = {
-      site: 'cyprustopindex.com',
-      source: 'cyprustopindex.com',
-      type: 'company',
-      sourceLang: form.getAttribute('data-lang') || 'en',
-      name,
-      categorySlug: fd.get('categorySlug'),
-      city: fd.get('city'),
-      address,
-      phone,
-      whatsapp,
-      website: fd.get('website'),
-      applicantEmail: fd.get('applicantEmail'),
-      description,
-      cyprusConfirmed: true,
-      imageDataUrl,
-    };
+    function updateCounter() {
+      if (descCounter && descInput) {
+        descCounter.textContent = `${descInput.value.length} / 600`;
+      }
+    }
+    descInput?.addEventListener('input', updateCounter);
+    updateCounter();
 
-    const apiUrl = form.getAttribute('data-api-url');
-    try {
-      const res = await fetch(apiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+    function clearFieldErrors() {
+      form?.querySelectorAll<HTMLElement>('[data-error-for]').forEach((el) => {
+        el.textContent = '';
+        el.classList.add('hidden');
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        const msg = Array.isArray(data.errors) ? data.errors.join(', ') : (data.error || `HTTP ${res.status}`);
-        throw new Error(msg);
+      form?.querySelectorAll<HTMLElement>('[aria-invalid="true"]').forEach((el) => {
+        el.removeAttribute('aria-invalid');
+        el.classList.remove('border-red-600');
+      });
+      errEl?.classList.add('hidden');
+    }
+
+    function setFieldError(fieldName: string, message: string) {
+      const errNode = form?.querySelector<HTMLElement>(`[data-error-for="${fieldName}"]`);
+      const input = form?.querySelector<HTMLElement>(`[name="${fieldName}"]`);
+      if (errNode) {
+        errNode.textContent = message;
+        errNode.classList.remove('hidden');
       }
-      form.classList.add('hidden');
-      confirmScreen?.classList.remove('hidden');
-      confirmScreen?.focus();
-    } catch (err) {
-      const message = err instanceof Error && err.message && !err.message.startsWith('Failed to fetch')
-        ? err.message
-        : errorText;
-      showError(message);
-    } finally {
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = submitText;
+      if (input) {
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.add('border-red-600');
       }
     }
-  });
+
+    function validateClient(payload: Record<string, any>): Record<string, string> {
+      const fe: Record<string, string> = {};
+      const name = String(payload.name || '').trim();
+      if (name.length < 2 || name.length > 120) {
+        fe.name = '2–120 characters required';
+      }
+      if (payload.city === '__other__') {
+        const cc = String(payload.customCity || '').trim();
+        if (cc.length < 2 || cc.length > 60) {
+          fe.customCity = '2–60 characters required';
+        }
+      }
+      const phoneRaw = String(payload.phone || '').trim();
+      const phoneDigits = phoneRaw.replace(/\D/g, '');
+      if (!isCorrection) {
+        if (phoneDigits.length < 8 || phoneDigits.length > 15) {
+          fe.phone = copy.phoneHint;
+        }
+      } else if (phoneRaw && (phoneDigits.length < 8 || phoneDigits.length > 15)) {
+        fe.phone = copy.phoneHint;
+      }
+      const waRaw = String(payload.whatsapp || '').trim();
+      if (waRaw) {
+        const waDigits = waRaw.replace(/\D/g, '');
+        if (waDigits.length < 8 || waDigits.length > 15) {
+          fe.whatsapp = copy.phoneHint;
+        }
+      }
+      const desc = String(payload.description || '').trim();
+      if (desc.length < 10 || desc.length > 600) {
+        fe.description = isCorrection ? copy.correctionDescriptionHint : copy.descriptionHint;
+      }
+      const email = String(payload.applicantEmail || '').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        fe.applicantEmail = copy.email;
+      }
+      if (!isCorrection && !payload.cyprusConfirmed) {
+        fe.cyprusConfirmed = copy.cyprusCheck;
+      }
+      return fe;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearFieldErrors();
+
+      const fd = new FormData(form);
+      const payload = {
+        submissionType: isCorrection ? 'correction' : 'new',
+        targetListingId: isCorrection ? String(fd.get('targetListingId') || '') : '',
+        sourceLang: lang,
+        type: 'company',
+        name: String(fd.get('name') || ''),
+        categorySlug: String(fd.get('categorySlug') || ''),
+        city: String(fd.get('city') || ''),
+        customCity: String(fd.get('customCity') || ''),
+        phone: String(fd.get('phone') || ''),
+        whatsapp: String(fd.get('whatsapp') || ''),
+        website: String(fd.get('website') || ''),
+        address: String(fd.get('address') || ''),
+        description: String(fd.get('description') || ''),
+        applicantEmail: String(fd.get('applicantEmail') || ''),
+        cyprusConfirmed: fd.get('cyprusConfirmed') === 'on',
+      };
+
+      const clientErrors = validateClient(payload);
+      if (Object.keys(clientErrors).length > 0) {
+        for (const [k, msg] of Object.entries(clientErrors)) {
+          setFieldError(k, msg);
+        }
+        if (errEl) {
+          errEl.textContent = copy.errFixFields;
+          errEl.classList.remove('hidden');
+        }
+        const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+        firstInvalid?.focus();
+        return;
+      }
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = copy.submitting;
+      }
+
+      try {
+        const res = await fetch(api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          if (data.fieldErrors && typeof data.fieldErrors === 'object') {
+            for (const [k, msg] of Object.entries(data.fieldErrors)) {
+              setFieldError(k, String(msg));
+            }
+          }
+          if (errEl) {
+            errEl.textContent = data.error || copy.errGeneric;
+            errEl.classList.remove('hidden');
+          }
+          const firstInvalid = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+          firstInvalid?.focus();
+          return;
+        }
+
+        if (okTitle) okTitle.textContent = isCorrection ? copy.correctionSuccessTitle : copy.successTitle;
+        if (okBody) okBody.textContent = isCorrection ? copy.correctionSuccessBody : copy.successBody;
+        if (refEl) refEl.textContent = data.id || '';
+        form.classList.add('hidden');
+        okEl?.classList.remove('hidden');
+        okEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch {
+        if (errEl) {
+          errEl.textContent = copy.errNetwork;
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = isCorrection ? copy.correctionSubmitBtn : copy.submitBtn;
+        }
+      }
+    });
+  })();
 </script>

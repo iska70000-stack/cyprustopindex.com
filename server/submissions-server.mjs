@@ -79,31 +79,52 @@ function escapeHtml(str) {
 }
 
 async function sendTelegramModerationCard(submission, payload, autoNotes = []) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_HOME_CHANNEL;
-  if (!token || !chatId) {
-    return { sent: false, reason: 'Telegram credentials not configured' };
-  }
-
+  const isCorrection = payload.submissionType === 'correction';
   const notesBlock =
     autoNotes.length > 0
       ? `\n\n🛠 <b>Авто-проверка / подсказки:</b>\n` +
         autoNotes.map((n) => `• ${escapeHtml(n)}`).join('\n')
       : '';
 
-  const text =
-    `${SITE_TAG_HTML}\n` +
-    `<b>Новая заявка на модерацию</b>\n\n` +
-    `<b>ID:</b> <code>${escapeHtml(submission.id)}</code>\n` +
-    `<b>Компания:</b> ${escapeHtml(payload.name)}\n` +
-    `<b>Город:</b> ${escapeHtml(submission.city)} (подтверждена работа на Кипре ✔)\n` +
-    (payload.address ? `<b>Адрес:</b> ${escapeHtml(payload.address)}\n` : '') +
-    `<b>Категория:</b> <code>${escapeHtml(submission.category_slug)}</code>\n` +
-    `<b>Телефон / WA:</b> ${escapeHtml(payload.phone)}${payload.whatsapp ? ` | WA: ${escapeHtml(payload.whatsapp)}` : ''}\n` +
-    `<b>Сайт:</b> ${escapeHtml(payload.website || '—')}\n` +
-    `<b>Описание:</b> ${escapeHtml(payload.description)}\n` +
-    `<b>Язык:</b> ${escapeHtml(submission.source_lang.toUpperCase())}` +
-    notesBlock;
+  const text = isCorrection
+    ? `${SITE_TAG_HTML}\n` +
+      `✏️ <b>Предложение исправления карточки</b>\n\n` +
+      `<b>ID заявки:</b> <code>${escapeHtml(submission.id)}</code>\n` +
+      `<b>Карточка в каталоге:</b> <code>${escapeHtml(payload.targetListingId || '—')}</code>\n` +
+      `<b>Компания:</b> ${escapeHtml(payload.name)}\n` +
+      `<b>Город / категория:</b> ${escapeHtml(submission.city)} / <code>${escapeHtml(submission.category_slug)}</code>\n` +
+      `<b>Предлагаемые изменения:</b> ${escapeHtml(payload.description)}\n` +
+      (payload.phone ? `<b>Новый телефон:</b> ${escapeHtml(payload.phone)}\n` : '') +
+      (payload.whatsapp ? `<b>Новый WhatsApp:</b> ${escapeHtml(payload.whatsapp)}\n` : '') +
+      (payload.address ? `<b>Новый адрес:</b> ${escapeHtml(payload.address)}\n` : '') +
+      (payload.website ? `<b>Новый сайт:</b> ${escapeHtml(payload.website)}\n` : '') +
+      `<b>Приватный email отправителя:</b> ${escapeHtml(submission.applicant_email)}\n` +
+      `<b>Язык формы:</b> ${escapeHtml(submission.source_lang.toUpperCase())}\n` +
+      `<i>Публичные данные карточки не меняются до одобрения модератором.</i>` +
+      notesBlock
+    : `${SITE_TAG_HTML}\n` +
+      `<b>Новая заявка на модерацию</b>\n\n` +
+      `<b>ID:</b> <code>${escapeHtml(submission.id)}</code>\n` +
+      `<b>Компания:</b> ${escapeHtml(payload.name)}\n` +
+      `<b>Город:</b> ${escapeHtml(submission.city)} (подтверждена работа на Кипре ✔)\n` +
+      (payload.address ? `<b>Адрес:</b> ${escapeHtml(payload.address)}\n` : '') +
+      `<b>Категория:</b> <code>${escapeHtml(submission.category_slug)}</code>\n` +
+      `<b>Телефон / WA:</b> ${escapeHtml(payload.phone)}${payload.whatsapp ? ` | WA: ${escapeHtml(payload.whatsapp)}` : ''}\n` +
+      `<b>Сайт:</b> ${escapeHtml(payload.website || '—')}\n` +
+      `<b>Описание:</b> ${escapeHtml(payload.description)}\n` +
+      `<b>Приватный email:</b> ${escapeHtml(submission.applicant_email)}\n` +
+      `<b>Язык:</b> ${escapeHtml(submission.source_lang.toUpperCase())}` +
+      notesBlock;
+
+  if (process.env.CTI_TELEGRAM_DRY_RUN === 'true') {
+    return { sent: true, messageId: 0, dryRun: true, text };
+  }
+
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID || process.env.TELEGRAM_HOME_CHANNEL;
+  if (!token || !chatId) {
+    return { sent: false, reason: 'Telegram credentials not configured', text };
+  }
 
   const replyMarkup = {
     inline_keyboard: [
@@ -157,14 +178,16 @@ const server = http.createServer(async (req, res) => {
 
     try {
       const body = await readJsonBody(req);
-      const { errors, autoNotes, suggestedCategory, normalized } = validateAndNormalizeSubmission(body);
+      const { errors, fieldErrors, autoNotes, suggestedCategory, normalized } = validateAndNormalizeSubmission(body);
       if (errors.length > 0) {
-        return sendJson(res, 400, { ok: false, error: errors[0], errors }, origin);
+        return sendJson(res, 400, { ok: false, error: errors[0], errors, fieldErrors }, origin);
       }
 
       const id = generateSubmissionId();
       const now = new Date().toISOString();
       const payload = {
+        submissionType: normalized.submissionType,
+        ...(normalized.targetListingId ? { targetListingId: normalized.targetListingId } : {}),
         name: normalized.name,
         city: normalized.city,
         phone: normalized.phone,
@@ -172,7 +195,7 @@ const server = http.createServer(async (req, res) => {
         website: normalized.website,
         address: normalized.address,
         description: normalized.description,
-        cyprusConfirmed: true,
+        cyprusConfirmed: normalized.cyprusConfirmed,
         ...(suggestedCategory ? { suggestedCategory } : {}),
         ...(autoNotes.length > 0 ? { autoNotes } : {}),
       };
@@ -219,16 +242,29 @@ const server = http.createServer(async (req, res) => {
       );
 
       logAudit(db, id, ip, 'submitted', {
+        submissionType: normalized.submissionType,
+        targetListingId: normalized.targetListingId || undefined,
         city: submission.city,
         category: submission.category_slug,
         autoNotes,
       });
       const tg = await sendTelegramModerationCard(submission, payload, autoNotes);
-      if (tg.sent && tg.messageId) {
-        db.prepare('UPDATE submissions SET telegram_message_id = ?, telegram_notified = 1 WHERE id = ?').run(tg.messageId, id);
+      if (tg.sent) {
+        db.prepare('UPDATE submissions SET telegram_message_id = ?, telegram_notified = 1 WHERE id = ?').run(tg.messageId || 0, id);
       }
 
-      return sendJson(res, 201, { ok: true, id, status: 'pending' }, origin);
+      return sendJson(
+        res,
+        201,
+        {
+          ok: true,
+          id,
+          status: 'pending',
+          submissionType: normalized.submissionType,
+          ...(process.env.CTI_TELEGRAM_DRY_RUN === 'true' ? { telegramPreview: tg.text } : {}),
+        },
+        origin
+      );
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message }, origin);
     }
