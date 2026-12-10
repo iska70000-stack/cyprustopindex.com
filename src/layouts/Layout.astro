@@ -58,6 +58,11 @@ const organizationId = `${activePreset.siteUrl}/#organization`;
 const logoUrl = `${activePreset.siteUrl}/favicon.png`;
 const socialImageUrl = `${activePreset.siteUrl}/social-card.png`;
 const ogLocales: Record<Locale, string> = { en: 'en_GB', el: 'el_CY', ru: 'ru_RU' };
+const networkLinks = [
+  'https://bakutopindex.com',
+  'https://almatytopindex.com',
+  'https://aitopindex.com',
+];
 const combinedSchemas = [
   {
     '@context': 'https://schema.org',
@@ -66,6 +71,11 @@ const combinedSchemas = [
     name: activePreset.siteName,
     url: activePreset.siteUrl,
     logo: logoUrl,
+    parentOrganization: {
+      '@type': 'Organization',
+      name: 'TopIndex Network',
+    },
+    sameAs: networkLinks,
   },
   {
     '@context': 'https://schema.org',
@@ -75,6 +85,7 @@ const combinedSchemas = [
     url: activePreset.siteUrl,
     inLanguage: activePreset.locales,
     publisher: { '@id': organizationId },
+    relatedLink: networkLinks,
   },
   ...(Array.isArray(schema) ? schema : schema ? [schema] : []),
 ];

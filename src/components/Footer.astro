@@ -59,6 +59,17 @@ const footerText: Record<Locale, {
 };
 
 const ft = footerText[currentLang];
+const networkLabel: Record<Locale, string> = {
+  en: 'TopIndex Network',
+  el: 'Δίκτυο TopIndex',
+  ru: 'Сеть TopIndex',
+};
+const networkSites = [
+  { name: 'Baku Top Index', url: 'https://bakutopindex.com', current: false },
+  { name: 'Cyprus Top Index', url: 'https://cyprustopindex.com', current: true },
+  { name: 'Almaty Top Index', url: 'https://almatytopindex.com', current: false },
+  { name: 'AI Top Index', url: 'https://aitopindex.com', current: false },
+];
 ---
 
 <footer class="border-t border-cti-border bg-cti-bar mt-10">
@@ -116,7 +127,29 @@ const ft = footerText[currentLang];
       </div>
     </div>
 
-    <div class="mt-7 pt-5 border-t border-cti-divider flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-cti-muted">
+    <div class="mt-7 pt-5 border-t border-cti-divider flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-cti-muted">
+      <span class="font-mono uppercase tracking-wider font-semibold text-cti-text/80">{networkLabel[currentLang]}</span>
+      <ul class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {networkSites.map((site) => (
+          <li>
+            {site.current ? (
+              <span class="font-semibold text-cti-text">{site.name}</span>
+            ) : (
+              <a
+                href={site.url}
+                target="_blank"
+                rel="noopener"
+                class="hover:text-cti-text underline decoration-cti-gold/50 underline-offset-4 transition-colors"
+              >
+                {site.name}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-cti-divider/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-cti-muted">
       <span>© 2026 CyprusTopIndex.com • {ft.rights}</span>
       <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <span class="font-mono">{ft.regionFooter}</span>

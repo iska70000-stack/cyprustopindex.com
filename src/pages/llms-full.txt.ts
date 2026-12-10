@@ -32,6 +32,15 @@ export const GET: APIRoute = async () => {
     }
   }
 
+  lines.push(
+    '## TopIndex Network (Sister Directories)',
+    '- Baku Top Index (https://bakutopindex.com) — Verified business & service directory of Baku, Azerbaijan.',
+    `- Cyprus Top Index (${activePreset.siteUrl}) — Verified business & service directory of Cyprus (Limassol, Nicosia, Larnaca, Paphos).`,
+    '- Almaty Top Index (https://almatytopindex.com) — Verified business & service directory of Almaty, Kazakhstan.',
+    '- AI Top Index (https://aitopindex.com) — Curated directory of AI tools and services.',
+    ''
+  );
+
   return new Response(lines.join('\n'), {
     status: 200,
     headers: {

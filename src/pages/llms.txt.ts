@@ -24,6 +24,12 @@ export const GET: APIRoute = () => {
     `- [Business profiles in plain text](${base}/llms-full.txt)`,
     `- [Directory JSON](${base}/api/directory.json)`,
     '',
+    '## TopIndex Network (Sister Directories)',
+    '- Baku Top Index (https://bakutopindex.com) — Verified business & service directory of Baku, Azerbaijan.',
+    `- Cyprus Top Index (${base}) — Verified business & service directory of Cyprus (Limassol, Nicosia, Larnaca, Paphos).`,
+    '- Almaty Top Index (https://almatytopindex.com) — Verified business & service directory of Almaty, Kazakhstan.',
+    '- AI Top Index (https://aitopindex.com) — Curated directory of AI tools and services.',
+    '',
   ];
 
   return new Response(lines.join('\n'), {
