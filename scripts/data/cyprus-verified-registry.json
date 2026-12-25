@@ -2291,5 +2291,63 @@
     "website": "https://www.sixt.ie/car-rental/cyprus/larnaca/larnaca-airport/",
     "contactCheckedOn": "2026-12-07",
     "contactSource": "https://www.hermesairports.com/prepare-your-journey/fly-in/car-rentals"
+  },
+  {
+    "id": "pro-physio-point-limassol",
+    "category": "medical-dental",
+    "city": "Limassol",
+    "editorialStatus": "owner-verified",
+    "languages": [
+      "EN",
+      "EL",
+      "DE"
+    ],
+    "searchKeywords": [
+      "physiotherapy",
+      "physiotherapist",
+      "physical therapy",
+      "rehabilitation",
+      "sports physiotherapy",
+      "lymphatic drainage",
+      "massage",
+      "personal training",
+      "физиотерапия",
+      "физиотерапевт",
+      "реабилитация",
+      "лимфодренаж",
+      "массаж",
+      "φυσικοθεραπεία",
+      "φυσικοθεραπευτής",
+      "αποκατάσταση",
+      "μασάζ",
+      "Mesa Geitonia",
+      "Constantinos Krausse"
+    ],
+    "name": {
+      "en": "Pro Physio Point",
+      "el": "Pro Physio Point",
+      "ru": "Pro Physio Point"
+    },
+    "agency": {
+      "en": "Physiotherapy, Rehabilitation & Sports Massage • Mesa Geitonia, Limassol",
+      "el": "Φυσικοθεραπεία, Αποκατάσταση & Αθλητικό Μασάζ • Μέσα Γειτονιά, Λεμεσός",
+      "ru": "Физиотерапия, реабилитация и спортивный массаж • Меса Гитония, Лимассол"
+    },
+    "description": {
+      "en": "Physiotherapy practice of licensed physiotherapist Constantinos Krausse (BSc, Cyprus registry no. 549) in Mesa Geitonia, Limassol. Offers physiotherapy, rehabilitation, sports physiotherapy, manual lymphatic drainage, fascial and deep-tissue therapy, medical/sports/relaxation massage, and personal training. One-to-one treatment by appointment only. German, English, and Greek spoken.",
+      "el": "Ιατρείο φυσικοθεραπείας του αδειούχου φυσικοθεραπευτή Κωνσταντίνου Κράουζε (BSc, αρ. μητρώου Κύπρου 549) στη Μέσα Γειτονιά, Λεμεσός. Φυσικοθεραπεία, αποκατάσταση, αθλητική φυσικοθεραπεία, λεμφική παροχέτευση, θεραπεία περιτονίας και εν τω βάθει ιστών, θεραπευτικό/αθλητικό/χαλαρωτικό μασάζ και personal training. Ατομικές συνεδρίες κατόπιν ραντεβού. Γλώσσες: γερμανικά, αγγλικά, ελληνικά.",
+      "ru": "Практика лицензированного физиотерапевта Константиноса Крауссе (BSc, реестр Кипра № 549) в районе Меса Гитония, Лимассол. Физиотерапия, реабилитация, спортивная физиотерапия, мануальный лимфодренаж, фасциальная и глубокотканная терапия, лечебный/спортивный/расслабляющий массаж и персональные тренировки. Индивидуальный приём только по записи. Языки: немецкий, английский, греческий."
+    },
+    "address": {
+      "en": "Archiepiskopou Makariou III 17, Mesa Geitonia, 4000 Limassol",
+      "el": "Αρχιεπισκόπου Μακαρίου Γ΄ 17, Μέσα Γειτονιά, 4000 Λεμεσός",
+      "ru": "Archiepiskopou Makariou III 17, Mesa Geitonia, 4000 Лимассол"
+    },
+    "phones": [
+      "+357 25 106711"
+    ],
+    "website": "https://prophysiopoint.com",
+    "contactCheckedOn": "2026-12-25",
+    "contactSource": "https://prophysiopoint.com"
   }
 ]
