@@ -16,6 +16,7 @@ export interface DirectoryItem {
   pickupPoints?: Record<Locale, string>;
   serviceType?: 'car-rental' | 'airport-shuttle';
   editorialStatus?: 'editorial' | 'owner-verified';
+  featured?: boolean;
   searchKeywords?: string[];
   phones?: string[];
   whatsapp?: string;

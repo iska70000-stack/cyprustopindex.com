@@ -238,6 +238,7 @@ async function main() {
         ...(x.pickupPoints ? { pickupPoints: x.pickupPoints } : {}),
         ...(x.serviceType ? { serviceType: x.serviceType } : {}),
         ...(x.editorialStatus ? { editorialStatus: x.editorialStatus } : {}),
+        ...(x.featured ? { featured: true } : {}),
         ...(Array.isArray(x.searchKeywords) ? { searchKeywords: x.searchKeywords } : {}),
         phones: x.phones,
         ...(x.whatsapp ? { whatsapp: x.whatsapp } : {}),
@@ -272,6 +273,7 @@ export interface DirectoryItem {
   pickupPoints?: Record<Locale, string>;
   serviceType?: 'car-rental' | 'airport-shuttle';
   editorialStatus?: 'editorial' | 'owner-verified';
+  featured?: boolean;
   searchKeywords?: string[];
   phones?: string[];
   whatsapp?: string;

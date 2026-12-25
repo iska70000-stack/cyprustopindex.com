@@ -20,6 +20,7 @@ const footerText: Record<Locale, {
   directoryTitle: string;
   methodologyLink: string;
   submitLink: string;
+  promoteLink: string;
   rights: string;
   regionFooter: string;
 }> = {
@@ -31,6 +32,7 @@ const footerText: Record<Locale, {
     directoryTitle: 'Directory',
     methodologyLink: 'About this directory',
     submitLink: 'Add company',
+    promoteLink: 'Promote your business',
     rights: 'All rights reserved.',
     regionFooter: 'Limassol • Nicosia • Larnaca • Paphos',
   },
@@ -42,6 +44,7 @@ const footerText: Record<Locale, {
     directoryTitle: 'Κατάλογος',
     methodologyLink: 'Σχετικά με τον κατάλογο',
     submitLink: 'Προσθήκη εταιρείας',
+    promoteLink: 'Προβολή επιχείρησης',
     rights: 'Με επιφύλαξη παντός δικαιώματος.',
     regionFooter: 'Λεμεσός • Λευκωσία • Λάρνακα • Πάφος',
   },
@@ -53,6 +56,7 @@ const footerText: Record<Locale, {
     directoryTitle: 'О проекте',
     methodologyLink: 'О каталоге',
     submitLink: 'Добавить компанию',
+    promoteLink: 'Продвижение в каталоге',
     rights: 'Все права защищены.',
     regionFooter: 'Лимассол • Никосия • Ларнака • Пафос',
   },
@@ -116,6 +120,11 @@ const networkSites = [
           <li>
             <a href={`/${currentLang}/submit/`} class="hover:text-cti-text font-semibold text-cti-gold transition-colors rounded focus-visible:outline-2 focus-visible:outline-cti-gold">
               + {ft.submitLink}
+            </a>
+          </li>
+          <li>
+            <a href={`/${currentLang}/promote/`} class="hover:text-cti-text transition-colors rounded focus-visible:outline-2 focus-visible:outline-cti-gold">
+              {ft.promoteLink}
             </a>
           </li>
           <li>

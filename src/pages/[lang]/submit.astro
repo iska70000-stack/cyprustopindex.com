@@ -60,6 +60,8 @@ const copy = {
     errNetwork: 'Network error. Your entered data is preserved — please check your connection and try again.',
     errFixFields: 'Please review the highlighted fields below.',
     optionalTag: '(optional)',
+    promoteHint: 'Need priority review or Featured placement at the top of your city?',
+    promoteLink: 'View Featured plans →',
   },
   el: {
     pageTitle: 'Προσθήκη Επιχείρησης | CyprusTopIndex',
@@ -106,6 +108,8 @@ const copy = {
     errNetwork: 'Σφάλμα δικτύου. Τα στοιχεία σας διατηρήθηκαν — ελέγξτε τη σύνδεσή σας και δοκιμάστε ξανά.',
     errFixFields: 'Ελέγξτε τα επισημασμένα πεδία παρακάτω.',
     optionalTag: '(προαιρετικό)',
+    promoteHint: 'Θέλετε ταχύτερο έλεγχο ή προβολή στην κορυφή της πόλης σας;',
+    promoteLink: 'Δείτε τα πακέτα προβολής →',
   },
   ru: {
     pageTitle: 'Добавить компанию на Кипре | CyprusTopIndex',
@@ -152,6 +156,8 @@ const copy = {
     errNetwork: 'Ошибка сети. Все введённые данные сохранены — проверьте подключение и повторите.',
     errFixFields: 'Пожалуйста, проверьте выделенные поля ниже.',
     optionalTag: '(необязательно)',
+    promoteHint: 'Нужна ускоренная проверка или закрепление в топе вашего города?',
+    promoteLink: 'Посмотреть тарифы →',
   },
 }[currentLang];
 ---
@@ -189,6 +195,12 @@ const copy = {
         <span id="successBody">{copy.successBody}</span>
         {' '}
         <strong id="submissionRefId" class="font-mono"></strong>
+      </p>
+      <p class="mt-3 pt-3 border-t border-cti-open/25 text-xs text-cti-muted">
+        {copy.promoteHint}{' '}
+        <a href={`/${currentLang}/promote/`} class="font-semibold text-cti-text underline decoration-cti-gold underline-offset-4 hover:text-cti-gold">
+          {copy.promoteLink}
+        </a>
       </p>
     </div>
 
@@ -399,6 +411,13 @@ const copy = {
       >
         {copy.submitBtn}
       </button>
+
+      <p class="text-center text-xs text-cti-muted pt-1">
+        {copy.promoteHint}{' '}
+        <a href={`/${currentLang}/promote/`} class="font-semibold text-cti-text underline decoration-cti-gold underline-offset-4 hover:text-cti-gold">
+          {copy.promoteLink}
+        </a>
+      </p>
     </form>
   </main>
 </Layout>

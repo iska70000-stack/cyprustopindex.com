@@ -1,0 +1,363 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { activePreset, type Locale } from '../../config/siteConfig';
+
+export async function getStaticPaths() {
+  return activePreset.locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const currentLang = (lang as Locale) || 'en';
+const contactEmail = 'iska70000@gmail.com';
+
+const copy = {
+  en: {
+    pageTitle: 'Promote Your Business | CyprusTopIndex',
+    pageDesc: 'Featured placement options for Cyprus businesses. Keep your basic listing free or pin your company at the top of your category and city.',
+    h1: 'Promote your business in Cyprus',
+    subtitle: 'Basic listings remain free. Optional Featured placement puts your company first in its category and city with a clean, transparent label.',
+    listingNote: 'Selected listing:',
+    recommended: 'Most popular',
+    plans: [
+      {
+        id: 'basic',
+        name: 'Basic Listing',
+        price: '€0',
+        period: 'forever',
+        features: [
+          'Listed in your category and city',
+          'Direct phone, route, and website links',
+          'Standard editorial review queue',
+        ],
+        cta: 'Add for free',
+        href: `/${currentLang}/submit/`,
+        primary: false,
+      },
+      {
+        id: 'featured-30',
+        name: 'Featured (30 days)',
+        price: '€39',
+        period: 'one-time',
+        badge: true,
+        features: [
+          'Pinned above standard listings in your category & city',
+          'Gold border and honest "Featured" label',
+          'Priority review and publication within 24 hours',
+          'No automatic renewal',
+        ],
+        cta: 'Request Featured',
+        subject: 'CyprusTopIndex — Featured placement (30 days, €39)',
+        primary: true,
+      },
+      {
+        id: 'partner-year',
+        name: 'Annual Partner',
+        price: '€249',
+        period: 'per year',
+        features: [
+          'Everything in Featured for 12 full months',
+          'Save ~47% compared to monthly placement',
+          'Priority contact and service updates anytime',
+          'Optional placement in a relevant city/service guide',
+        ],
+        cta: 'Become a Partner',
+        subject: 'CyprusTopIndex — Annual Partner (€249/year)',
+        primary: false,
+      },
+    ],
+    faqTitle: 'How it works',
+    faqItems: [
+      {
+        q: 'How is Featured placement labeled?',
+        a: 'Paid listings are clearly marked with a calm "Featured" badge and a subtle gold border. We never run intrusive pop-ups or third-party banner ads.',
+      },
+      {
+        q: 'How do I pay and activate?',
+        a: `Click a plan above to email ${contactEmail} with your company name or listing link. We confirm availability in your category/city and send a payment link. Activation takes up to 24 hours.`,
+      },
+      {
+        q: 'Does it renew automatically?',
+        a: 'No. Every Featured period is a one-time payment — we simply ask before it expires whether you want to extend.',
+      },
+    ],
+    directTitle: 'Prefer to write directly?',
+    directBody: 'Send your company name, city, and preferred period to our editorial team:',
+  },
+  el: {
+    pageTitle: 'Προβολή επιχείρησης | CyprusTopIndex',
+    pageDesc: 'Επιλογές προβεβλημένης καταχώρισης για επιχειρήσεις στην Κύπρο. Η βασική καταχώριση παραμένει δωρεάν.',
+    h1: 'Προβάλετε την επιχείρησή σας στην Κύπρο',
+    subtitle: 'Η βασική καταχώριση παραμένει δωρεάν. Η προαιρετική προβολή τοποθετεί την εταιρεία σας πρώτη στην κατηγορία και την πόλη της.',
+    listingNote: 'Επιλεγμένη καταχώριση:',
+    recommended: 'Δημοφιλές',
+    plans: [
+      {
+        id: 'basic',
+        name: 'Βασική καταχώριση',
+        price: '€0',
+        period: 'για πάντα',
+        features: [
+          'Εμφάνιση στην κατηγορία και την πόλη σας',
+          'Άμεσο τηλέφωνο, χάρτης και ιστότοπος',
+          'Τυπική σειρά συντακτικού ελέγχου',
+        ],
+        cta: 'Δωρεάν προσθήκη',
+        href: `/${currentLang}/submit/`,
+        primary: false,
+      },
+      {
+        id: 'featured-30',
+        name: 'Featured (30 ημέρες)',
+        price: '€39',
+        period: 'εφάπαξ',
+        badge: true,
+        features: [
+          'Πρώτη θέση στην κατηγορία και την πόλη σας',
+          'Χρυσό πλαίσιο και ένδειξη «Προβεβλημένη»',
+          'Προτεραιότητα ελέγχου εντός 24 ωρών',
+          'Χωρίς αυτόματη ανανέωση',
+        ],
+        cta: 'Αίτημα προβολής',
+        subject: 'CyprusTopIndex — Featured (30 ημέρες, €39)',
+        primary: true,
+      },
+      {
+        id: 'partner-year',
+        name: 'Ετήσιος συνεργάτης',
+        price: '€249',
+        period: 'ανά έτος',
+        features: [
+          'Όλα τα οφέλη του Featured για 12 μήνες',
+          'Εξοικονόμηση ~47% σε σχέση με μηνιαία χρέωση',
+          'Άμεσες ενημερώσεις στοιχείων όποτε χρειαστεί',
+          'Προαιρετική αναφορά σε σχετικό οδηγό πόλης/υπηρεσίας',
+        ],
+        cta: 'Γίνετε συνεργάτης',
+        subject: 'CyprusTopIndex — Ετήσιος συνεργάτης (€249/έτος)',
+        primary: false,
+      },
+    ],
+    faqTitle: 'Πώς λειτουργεί',
+    faqItems: [
+      {
+        q: 'Πώς επισημαίνεται η προβεβλημένη καταχώριση;',
+        a: 'Φέρει διακριτική ένδειξη «Προβεβλημένη» και λεπτό χρυσό πλαίσιο. Δεν χρησιμοποιούμε αναδυόμενα παράθυρα ή διαφημιστικά banner.',
+      },
+      {
+        q: 'Πώς γίνεται η πληρωμή και η ενεργοποίηση;',
+        a: `Στείλτε μας email στο ${contactEmail} με το όνομα της επιχείρησης ή τον σύνδεσμο της κάρτας. Επιβεβαιώνουμε τη διαθεσιμότητα και στέλνουμε σύνδεσμο πληρωμής.`,
+      },
+      {
+        q: 'Υπάρχει αυτόματη ανανέωση;',
+        a: 'Όχι. Κάθε περίοδος είναι εφάπαξ πληρωμή.',
+      },
+    ],
+    directTitle: 'Θέλετε να γράψετε απευθείας;',
+    directBody: 'Στείλτε όνομα εταιρείας, πόλη και επιθυμητή διάρκεια στη σύνταξη:',
+  },
+  ru: {
+    pageTitle: 'Продвижение в каталоге | CyprusTopIndex',
+    pageDesc: 'Выделение и закрепление компании в топе категории и города на CyprusTopIndex. Базовая карточка остаётся бесплатной.',
+    h1: 'Выделите свою компанию на Кипре',
+    subtitle: 'Базовое размещение остаётся бесплатным. Закрепление ставит вашу компанию выше остальных в своей категории и городе — честно и без навязчивых баннеров.',
+    listingNote: 'Выбранная карточка:',
+    recommended: 'Популярный выбор',
+    plans: [
+      {
+        id: 'basic',
+        name: 'Базовая карточка',
+        price: '€0',
+        period: 'навсегда',
+        features: [
+          'Размещение в категории и городе',
+          'Прямые кнопки звонка, маршрута и сайта',
+          'Обычная очередь проверки редакцией',
+        ],
+        cta: 'Добавить бесплатно',
+        href: `/${currentLang}/submit/`,
+        primary: false,
+      },
+      {
+        id: 'featured-30',
+        name: 'Закрепление (30 дней)',
+        price: '€39',
+        period: 'разовый платёж',
+        badge: true,
+        features: [
+          'Показ первыми в своей категории и городе',
+          'Аккуратная золотая рамка и пометка «Партнёр»',
+          'Приоритетная проверка и публикация за 24 часа',
+          'Без автоматического продления',
+        ],
+        cta: 'Запросить размещение',
+        subject: 'CyprusTopIndex — Закрепление на 30 дней (€39)',
+        primary: true,
+      },
+      {
+        id: 'partner-year',
+        name: 'Годовой партнёр',
+        price: '€249',
+        period: 'в год',
+        features: [
+          'Закрепление в топе категории на 12 месяцев',
+          'Экономия ~47% по сравнению с помесячной оплатой',
+          'Приоритетное обновление контактов и услуг',
+          'Упоминание в подходящей подборке/гайде при наличии',
+        ],
+        cta: 'Стать партнёром',
+        subject: 'CyprusTopIndex — Годовой партнёр (€249/год)',
+        primary: false,
+      },
+    ],
+    faqTitle: 'Как это работает',
+    faqItems: [
+      {
+        q: 'Как обозначается платное размещение?',
+        a: 'Честной и спокойной пометкой «Партнёр» и тонкой золотой рамкой. На сайте нет сторонних баннеров и всплывающих окон — доверие посетителей важнее.',
+      },
+      {
+        q: 'Как оплатить и подключить?',
+        a: `Нажмите на нужный тариф или напишите на ${contactEmail} с названием компании или ссылкой на карточку. Мы подтвердим свободное место в городе и пришлём ссылку на оплату.`,
+      },
+      {
+        q: 'Списывается ли оплата автоматически?',
+        a: 'Нет. Каждый период оплачивается разово — перед окончанием мы просто уточним, хотите ли вы продлить размещение.',
+      },
+    ],
+    directTitle: 'Предпочитаете написать напрямую?',
+    directBody: 'Отправьте название компании, город и желаемый срок на почту редакции:',
+  },
+}[currentLang];
+---
+
+<Layout
+  title={copy.pageTitle}
+  description={copy.pageDesc}
+  currentLang={currentLang}
+  currentPath={`/${currentLang}/promote/`}
+  noindex={true}
+>
+  <main class="mx-auto max-w-5xl px-4 py-7 sm:py-10 sm:px-6">
+    <section class="max-w-3xl">
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-cti-text leading-tight">{copy.h1}</h1>
+      <p class="mt-2.5 text-sm sm:text-base text-cti-muted leading-relaxed">{copy.subtitle}</p>
+      <div
+        id="promoteListingBanner"
+        class="hidden mt-4 inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-cti-gold/50 bg-cti-bar px-3.5 py-2 text-sm text-cti-text"
+      >
+        <span class="text-cti-muted">{copy.listingNote}</span>
+        <strong id="promoteListingName"></strong>
+        <span id="promoteListingId" class="font-mono text-xs text-cti-muted"></span>
+      </div>
+    </section>
+
+    <section class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+      {copy.plans.map((plan) => (
+        <article
+          class={`rounded-2xl p-5 flex flex-col justify-between bg-cti-surface ${
+            plan.badge
+              ? 'border-2 border-cti-gold shadow-[0_3px_14px_rgba(181,137,56,0.12)]'
+              : 'border border-cti-border'
+          }`}
+        >
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-base font-bold text-cti-text">{plan.name}</h2>
+              {plan.badge && (
+                <span class="shrink-0 rounded-md bg-cti-gold/15 border border-cti-gold/50 px-2 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-cti-text">
+                  {copy.recommended}
+                </span>
+              )}
+            </div>
+            <div class="mt-3 flex items-baseline gap-1.5">
+              <span class="text-3xl font-bold tracking-tight text-cti-text">{plan.price}</span>
+              <span class="text-xs text-cti-muted">{plan.period}</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-sm text-cti-text/90">
+              {plan.features.map((feat) => (
+                <li class="flex items-start gap-2">
+                  <span aria-hidden="true" class="text-cti-gold font-bold leading-snug">•</span>
+                  <span class="leading-snug">{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-6">
+            {plan.href ? (
+              <a
+                href={plan.href}
+                class="inline-flex w-full min-h-11 items-center justify-center rounded-xl border border-cti-border bg-cti-bar px-4 text-sm font-semibold text-cti-text hover:border-cti-gold transition-colors"
+              >
+                {plan.cta}
+              </a>
+            ) : (
+              <a
+                data-plan-cta
+                data-base-subject={plan.subject}
+                href={`mailto:${contactEmail}?subject=${encodeURIComponent(plan.subject || '')}`}
+                class={`inline-flex w-full min-h-11 items-center justify-center rounded-xl px-4 text-sm font-semibold transition-opacity ${
+                  plan.primary
+                    ? 'bg-cti-text text-cti-surface hover:opacity-90'
+                    : 'border border-cti-gold/70 bg-cti-bar text-cti-text hover:bg-cti-catActive'
+                }`}
+              >
+                {plan.cta}
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </section>
+
+    <section class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="rounded-2xl border border-cti-border bg-cti-surface p-5">
+        <h2 class="text-lg font-bold text-cti-text">{copy.faqTitle}</h2>
+        <div class="mt-3 space-y-3.5 text-sm">
+          {copy.faqItems.map((item) => (
+            <div>
+              <h3 class="font-semibold text-cti-text">{item.q}</h3>
+              <p class="mt-1 text-cti-muted leading-relaxed">{item.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-cti-border bg-cti-bar/70 p-5 flex flex-col justify-center">
+        <h2 class="text-base font-bold text-cti-text">{copy.directTitle}</h2>
+        <p class="mt-1.5 text-sm text-cti-muted leading-relaxed">{copy.directBody}</p>
+        <a
+          href={`mailto:${contactEmail}?subject=${encodeURIComponent('CyprusTopIndex — Business promotion')}`}
+          class="mt-3 inline-flex w-fit min-h-11 items-center rounded-xl bg-cti-text px-4 text-sm font-semibold text-cti-surface hover:opacity-90 transition-opacity"
+        >
+          {contactEmail}
+        </a>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<script>
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const listing = (params.get('listing') || '').trim();
+    const name = (params.get('name') || '').trim();
+    if (!listing && !name) return;
+
+    const banner = document.getElementById('promoteListingBanner');
+    const nameEl = document.getElementById('promoteListingName');
+    const idEl = document.getElementById('promoteListingId');
+    if (banner && nameEl && idEl) {
+      nameEl.textContent = name || listing;
+      idEl.textContent = listing ? `(${listing})` : '';
+      banner.classList.remove('hidden');
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('[data-plan-cta]').forEach((a) => {
+      const base = a.dataset.baseSubject || 'CyprusTopIndex — Featured';
+      const label = name ? `${name} (${listing})` : listing;
+      const subject = `${base} — ${label}`;
+      a.href = `mailto:iska70000@gmail.com?subject=${encodeURIComponent(subject)}`;
+    });
+  })();
+</script>

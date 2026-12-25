@@ -68,6 +68,7 @@ const hasExactMap = hasExactPhysicalAddress(item);
 const mapUrl = hasExactMap
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.name.en} ${item.address.en} Cyprus`)}`
   : '';
+const promoteUrl = `/${currentLang}/promote/?listing=${encodeURIComponent(item.id)}&name=${encodeURIComponent(itemName)}`;
 const correctionUrl = `/${currentLang}/submit/?mode=correction&listing=${encodeURIComponent(item.id)}&name=${encodeURIComponent(itemName)}&category=${encodeURIComponent(cat.slug)}&city=${encodeURIComponent(item.city)}`;
 
 const titleByLanguage = {
@@ -120,8 +121,10 @@ const labels = {
     back: 'Back to category',
     ownerPrompt: 'Is this your business?',
     suggestCorrection: 'Suggest a correction',
+    promoteListing: 'Pin at top (Featured)',
     editorialBadge: 'Editorial listing',
     ownerVerifiedBadge: 'Owner verified',
+    featuredBadge: 'Featured',
   },
   el: {
     home: 'Αρχική',
@@ -141,8 +144,10 @@ const labels = {
     back: 'Επιστροφή στην κατηγορία',
     ownerPrompt: 'Είναι η επιχείρησή σας;',
     suggestCorrection: 'Προτείνετε διόρθωση',
+    promoteListing: 'Προβολή στην κορυφή',
     editorialBadge: 'Συντακτική καταχώριση',
     ownerVerifiedBadge: 'Επιβεβαιωμένο από ιδιοκτήτη',
+    featuredBadge: 'Προβεβλημένη',
   },
   ru: {
     home: 'Главная',
@@ -162,8 +167,10 @@ const labels = {
     back: 'Назад в категорию',
     ownerPrompt: 'Это ваша компания?',
     suggestCorrection: 'Предложить исправление',
+    promoteListing: 'Закрепить в топе',
     editorialBadge: 'Редакционная карточка',
     ownerVerifiedBadge: 'Подтверждено владельцем',
+    featuredBadge: 'Партнёр',
   },
 }[currentLang];
 const trail = [
@@ -192,6 +199,11 @@ const trail = [
     <article class="rounded-2xl bg-cti-surface border border-cti-border p-4 sm:p-6 shadow-[0_1px_4px_rgba(35,31,27,0.04)]">
       <div class="mb-2 flex flex-wrap items-center gap-2 text-sm text-cti-muted">
         <span class="font-medium">{cityName}</span>
+        {item.featured && (
+          <span class="rounded-md border border-cti-gold/50 bg-cti-gold/15 px-2 py-0.5 text-[11px] font-semibold text-cti-text">
+            {labels.featuredBadge}
+          </span>
+        )}
         {item.editorialStatus && (
           <span class="rounded-md border border-cti-divider bg-cti-bar px-2 py-0.5 text-[11px] font-medium text-cti-muted">
             {item.editorialStatus === 'owner-verified' ? labels.ownerVerifiedBadge : labels.editorialBadge}
@@ -286,13 +298,22 @@ const trail = [
 
       <div class="mt-5 rounded-xl border border-cti-divider bg-cti-bar/70 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <span class="text-sm font-medium text-cti-text">{labels.ownerPrompt}</span>
-        <a
-          href={correctionUrl}
-          data-suggest-correction
-          class="inline-flex min-h-10 items-center text-sm font-semibold text-cti-text underline decoration-cti-gold decoration-2 underline-offset-4 hover:text-cti-gold transition-colors"
-        >
-          {labels.suggestCorrection} →
-        </a>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
+          <a
+            href={correctionUrl}
+            data-suggest-correction
+            class="inline-flex min-h-10 items-center text-sm font-semibold text-cti-text underline decoration-cti-gold decoration-2 underline-offset-4 hover:text-cti-gold transition-colors"
+          >
+            {labels.suggestCorrection} →
+          </a>
+          <a
+            href={promoteUrl}
+            data-promote-listing
+            class="inline-flex min-h-10 items-center text-sm font-medium text-cti-muted underline decoration-cti-divider underline-offset-4 hover:text-cti-text hover:decoration-cti-gold transition-colors"
+          >
+            {labels.promoteListing}
+          </a>
+        </div>
       </div>
 
       {immigrationSelection && immigrationPractice && (
